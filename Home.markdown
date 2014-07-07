@@ -28,4 +28,6 @@ The same applies to Cutelyst too, actually their API are very similar.
 
 **Q: How well it performs?**
 
-*A: Measuring performance is very hard to do it right, my own Perl Catalyst Applications now use 1/8 of RAM and was taking 2ms vs 18ms to handle requests, a similar result was done when comparing to a Django application. Since the application footprint is generally much smaller you can put your templates inside your binary or even cache them in RAM, this also means that you can make UWSGI spawn lots more workers.*
+*A: Measuring performance is very hard to do it right, my own Perl Catalyst Applications now use 1/8 of RAM and was taking 2ms vs 18ms to handle requests, a similar result was done when comparing to a Django application. Since the application footprint is generally much smaller you can put your templates inside your binary or cache them in RAM using ramfs, static content could also go to RAM if you have more free.*
+
+*This also means that you can make UWSGI spawn lots more workers.*
