@@ -25,3 +25,7 @@ The same applies to Cutelyst too, actually their API are very similar.
 **Q: Do I need to write HTML code in C/C++?**
 
 *A: Yes and No. The flexibility of Cutelyst allows for any kind of View, currently we support ClearSilver and Grantlee (Django syntax) templating systems, but you can easily generate HTML from C/C++ code and append to the output buffer.*
+
+**Q: How well it performs?**
+
+*A: Measuring performance is very hard to do it right, my own Perl Catalyst Applications now use 1/8 of RAM and was taking 2ms vs 18ms to handle requests, a similar result was done when comparing to a Django application. Since the application footprint is generally much smaller you can put your templates inside your binary or even cache them in RAM, this also means that you can make UWSGI spawn lots more workers.*
