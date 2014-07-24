@@ -27,7 +27,7 @@ traffic: 46000000 bytes total, 40000000 bytes http, 6000000 bytes data</pre>
 * RAM: 8 GB
 * Number of pre-forked: 8
 * Weighttp options: -n 500000 -c 32 -t 4 "http://127.0.0.1:3000/.admin/login"
-<pre> finished in 11 sec, 889 millisec and 489 microsec, 42053 req/s, 3778 kbyte/s
+<pre>finished in 11 sec, 889 millisec and 489 microsec, 42053 req/s, 3778 kbyte/s
 requests: 500000 total, 500000 started, 500000 done, 500000 succeeded, 0 failed, 0 errored
 status codes: 500000 2xx, 0 3xx, 0 4xx, 0 5xx
-traffic: 46000000 bytes total, 46000000 bytes http, 0 bytes data>
+traffic: 46000000 bytes total, 46000000 bytes http, 0 bytes data></pre>
