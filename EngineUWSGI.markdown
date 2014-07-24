@@ -6,7 +6,7 @@ To integrate with uWSGI Cutelyst provides a plugin for it which will load your a
 
 The uWSGI switches that directly affect how the Cutelyst plugin will behave:
 
-* _--threads < n >_ - When greater than 1 this switch enables QThreads for processing, it can be mixes with _--process_ but be advised that performance is around 5% inferior than spawing multiple process.
+* _--threads < n >_ - When greater than 1 this switch enables QThreads for processing, it can be mixes with _--process_ but be advised that performance is around **5% inferior** than spawing multiple process, not to mention the fault tolerance that will crash concurrent requests if a crash is found.
 
 * _--async < n >_ - When greater than 1 this switch enables async processing, but this only has a real effect if your application creates an event loop on tasks that would block the main loop or when writing long replies, the number relates to how many requests can be processed by the thread (unless _--threads_ is in place as then only one request per thread can be created currently).
 
