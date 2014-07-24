@@ -18,10 +18,10 @@ So far we don't have a comprehensive testing, only a simple _Hello World_ with n
 * RAM: 4 GB
 * Number of pre-forked: 4
 * Weighttp options: -n 500000 -c 32 -t 8 "http://127.0.0.1:3000/.admin/login"
-<pre>finished in 49 sec, 358 millisec and 15 microsec, 10130 req/s, 910 kbyte/s
-requests: 500000 total, 500000 started, 500000 done, 500000 succeeded, 0 failed, 0 errored
-status codes: 500000 2xx, 0 3xx, 0 4xx, 0 5xx
-traffic: 46000000 bytes total, 40000000 bytes http, 6000000 bytes data</pre>
+<pre>finished in 9 sec, 683 millisec and 979 microsec, 10326 req/s, 927 kbyte/s
+requests: 100000 total, 100000 started, 100000 done, 100000 succeeded, 0 failed, 0 errored
+status codes: 100000 2xx, 0 3xx, 0 4xx, 0 5xx
+traffic: 9200000 bytes total, 8000000 bytes http, 1200000 bytes data</pre>
 
 ## Results Hardware 2 ##
 
@@ -29,7 +29,7 @@ traffic: 46000000 bytes total, 40000000 bytes http, 6000000 bytes data</pre>
 * RAM: 8 GB
 * Number of pre-forked: 8
 * Weighttp options: -n 500000 -c 32 -t 4 "http://127.0.0.1:3000/.admin/login"
-<pre>finished in 11 sec, 889 millisec and 489 microsec, 42053 req/s, 3778 kbyte/s
-requests: 500000 total, 500000 started, 500000 done, 500000 succeeded, 0 failed, 0 errored
+<pre>finished in 11 sec, 544 millisec and 349 microsec, 43311 req/s, 3891 kbyte/s
+requests: 500000 total, 500000 started, 500000 done, 0 succeeded, 500000 failed, 0 errored
 status codes: 500000 2xx, 0 3xx, 0 4xx, 0 5xx
-traffic: 46000000 bytes total, 46000000 bytes http, 0 bytes data></pre>
+traffic: 46000000 bytes total, 46000000 bytes http, 0 bytes data</pre>
