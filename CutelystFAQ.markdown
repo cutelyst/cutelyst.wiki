@@ -25,3 +25,5 @@
 **A:** Measuring performance is very hard to do it right, my own Perl Catalyst Applications now use 1/8 of RAM and was taking 2ms vs 18ms to handle requests, a similar result was done when comparing to a Django application. Since the application footprint is generally much smaller you can put your templates inside your binary or cache them in RAM using ramfs, static content could also go to RAM if you have more free.
 
 This also means that you can make UWSGI spawn lots more workers.
+
+A simple hello world application with uWSGI engine with 4 pre-forked process on an Intel Core2Due 2.4 Ghz can deliver 10.000 requests per second without _keep-alive_ measured by weighttp (-c 32 and -t 8) on the same machine. 
