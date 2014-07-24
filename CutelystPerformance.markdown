@@ -13,6 +13,7 @@ So far we don't have a comprehensive testing, only a simple _Hello World_ with n
 4. Respond to the client
 
 ## Results Hardware 1 ##
+
 * CPU: Intel Core2Duo 2.4 Ghz
 * RAM: 4 GB
 * Number of pre-forked: 4
@@ -23,6 +24,7 @@ status codes: 500000 2xx, 0 3xx, 0 4xx, 0 5xx
 traffic: 46000000 bytes total, 40000000 bytes http, 6000000 bytes data</pre>
 
 ## Results Hardware 2 ##
+
 * CPU: AMD Phenom II x4 965 3.4 Ghz
 * RAM: 8 GB
 * Number of pre-forked: 8
