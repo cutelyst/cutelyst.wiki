@@ -17,7 +17,7 @@ So far we don't have a comprehensive testing, only a simple _Hello World_ with n
 * CPU: Intel Core2Duo 2.4 Ghz
 * RAM: 4 GB
 * Number of pre-forked: 4
-* Weighttp options: -n 500000 -c 32 -t 8 "http://127.0.0.1:3000/.admin/login"
+* Weighttp options: -n 100000 -c 32 -t 8 "http://127.0.0.1:3000/.admin/login"
 <pre>finished in 9 sec, 683 millisec and 979 microsec, 10326 req/s, 927 kbyte/s
 requests: 100000 total, 100000 started, 100000 done, 100000 succeeded, 0 failed, 0 errored
 status codes: 100000 2xx, 0 3xx, 0 4xx, 0 5xx
