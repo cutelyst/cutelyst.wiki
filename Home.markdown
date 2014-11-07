@@ -14,5 +14,6 @@ The same applies to Cutelyst too, except from the programming language (C++11) a
 * [Cutelyst Overview](CutelystOverview)
 * [Installing Cutelyst](InstallingCutelyst)
 * [FAQ](CutelystFAQ)
+* [API Documentation](http://api.cutelyst.org) 
 * [Engines](Engines)
 * [Catalyst Flow Chart](http://dev.catalystframework.org/attachment/wiki/WikiStart/catalyst-flow.png), yes the same logic applies to Cutelyst
