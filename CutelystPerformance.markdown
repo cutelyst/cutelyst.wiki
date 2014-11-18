@@ -23,10 +23,10 @@ Also note that enabling compiler optimization (O3) increases the performance by 
 * Number of pre-forked: 4
 * Weighttp options: -n 100000 -c 32 -t 8 "http://127.0.0.1:3000/.admin/login"
 
-<pre>finished in 7 sec, 893 millisec and 986 microsec, 12667 req/s, 1150 kbyte/s
-requests: 100000 total, 100000 started, 100000 done, 100000 succeeded, 0 failed, 0 errored
-status codes: 100000 2xx, 0 3xx, 0 4xx, 0 5xx
-traffic: 9300000 bytes total, 8000000 bytes http, 1300000 bytes data</pre>
+>finished in 7 sec, 893 millisec and 986 microsec, 12667 req/s, 1150 kbyte/s
+>requests: 100000 total, 100000 started, 100000 done, 100000 succeeded, 0 failed, 0 errored
+>status codes: 100000 2xx, 0 3xx, 0 4xx, 0 5xx
+>traffic: 9300000 bytes total, 8000000 bytes http, 1300000 bytes data
 
 ### Results Hardware 2 ###
 
