@@ -1,3 +1,5 @@
+#Introduction#
+
 >This tutorial is an adaptation of the great Catalyst Tutorial to match what we currently have in Cutelyst.
 
 ##DESCRIPTION##
