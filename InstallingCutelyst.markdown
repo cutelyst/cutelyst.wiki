@@ -14,7 +14,7 @@ The following packages are needed for Cutelyst to build:
 
 `apt-get build-dep uwsgi` Make sure you have a proper _deb-src_ line in apt _sources.list_
 
-* For [ClearStilver](http://www.clearsilver.net/) templating engine:
+* For [ClearSilver](http://www.clearsilver.net/) templating engine:
 
 `apt-get install clearsilver-dev`
 
@@ -28,13 +28,29 @@ There is a [PKGBUILD](http://aur.archlinux.org/packages/cutelyst) in the AUR; us
 
 `pacman -S git cmake gcc qt5-base uwsgi`
 
-For the Grantlee templating emgine:
+For the Grantlee templating engine:
 
 `pacman -S grantlee-qt5`
 
 For the Clearsilver templating engine:
 
 `pacman -S clearsilver`
+
+## Dependencies on openSUSE and derivates
+
+There are pre-compiled pacakges available in the [openSUSE Build Service](http://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst/). If you want to compile yourself, the following dependencies are needed:
+
+`zypper in libQt5Core-devel libQt5Network-devel libuuid-devel libopenssl-devel pcre-devel libcap-devel uwsgi git cmake gcc-c++`
+
+For the Grantlee templating engine:
+
+_Grantlee5 engine is currently only available in Factory/Tumbleweed base repos. For older openSUSE versions you need to add an [additional repository](https://software.opensuse.org/package/grantlee5-devel)._
+
+`zypper in grantlee5-devel`
+
+For the Clearsilver templating engine:
+
+_This is currently not available as a pre-compiled package for openSUSE._
 
 ## Compiling
 
@@ -53,6 +69,12 @@ If you happen to have Qt4 installed it might help to:
 Make sure all dependencies were found:
 
 `cmake .. -DCMAKE_INSTALL_PREFIX=/usr`
+
+On openSUSE you have to adjust some paths:
+
+`cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=/usr/lib -DUWSGI_PLUGINS_DIR=/usr/lib/uwsgi -DUWSGI_EXEC_PATH=/usr/sbin/uwsgi`
+
+_According to your architecture you have to use /usr/lib64 paths._
 
 Now build:
 
