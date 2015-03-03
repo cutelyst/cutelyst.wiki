@@ -1,4 +1,4 @@
-#Welcome to Cutelyst Wiki!
+#Welcome to Cutelyst Wiki!#
 
 Let me quote Perl Catalyst:
 _"Catalyst is an open-source Perl MVC web framework that encourages rapid development and clean design without getting in your way by forcing rules."_
