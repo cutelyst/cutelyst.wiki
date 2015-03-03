@@ -1,8 +1,8 @@
-#Installing Cutelyst
+# Installing Cutelyst #
 
 Cutelyst project has started on October of 2013, and by being such a new project with an unstable API/ABI (at the moment), there are no pre-compiled packages available, but compiling it by hand is rather easy and a quick task:
 
-## Dependencies on Debian and derivatives
+## Dependencies on Debian and derivatives ##
 
 The following packages are needed for Cutelyst to build:
 
@@ -22,7 +22,7 @@ The following packages are needed for Cutelyst to build:
 
 At the moment _libgrantlee-dev_ is build for Qt4 which is incompatible with Cutelyst that requires Qt5, so checkout their web site to build and install before attempting to compile Cutelyst so the proper integration plugin can be built.
 
-## Dependencies on Arch Linux and derivatives
+## Dependencies on Arch Linux and derivatives ##
 
 There is a [PKGBUILD](http://aur.archlinux.org/packages/cutelyst) in the AUR; using it is strongly encouraged. If you want to compile yourself, the following dependencies are needed:
 
@@ -36,7 +36,7 @@ For the Clearsilver templating engine:
 
 `pacman -S clearsilver`
 
-## Dependencies on openSUSE and derivates
+## Dependencies on openSUSE and derivates ##
 
 There are pre-compiled pacakges available in the [openSUSE Build Service](http://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst/). If you want to compile yourself, the following dependencies are needed:
 
@@ -52,7 +52,7 @@ For the Clearsilver templating engine:
 
 _This is currently not available as a pre-compiled package for openSUSE._
 
-## Compiling
+## Compiling ##
 
 Prior compiling get your sources:
 
