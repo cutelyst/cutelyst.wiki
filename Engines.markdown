@@ -6,6 +6,6 @@ It's also possible for new engines to written, so if you can write a better perf
 
 Currently Cutelyst provides the following Engines:
 
-* [UWSGI engine](EngineUWSGI) - This is the best performing engine, it supports all the protocols supported by UWSGI binary (HTTP, FastCGI, uWSGI...).
+* [uWSGI engine](EngineUWSGI) - This is the best performing engine, it supports all the protocols supported by uWSGI (HTTP, FastCGI, uWSGI...).
 * Internal HTTP - This engine allows for a single binary to be created, it's written in Qt itself and it performs much worse than the UWSGI one, only recommended to use while developing.
 
