@@ -1,6 +1,6 @@
-#Cutelyst Basics#
+# Cutelyst Basics #
 
-##DESCRIPTION##
+## DESCRIPTION ##
 
 In this chapter of the tutorial, we will create a very basic Cutelyst web application, demonstrating a number of powerful capabilities, such as:
 
@@ -19,11 +19,11 @@ The view takes stash / model objects and renders them into something for the end
 Controller
 As suggested by its name, the controller takes user requests and routes them to the necessary model and view.
 
-You can checkout the source code for this example from the catalyst subversion repository as per the instructions in
+You can checkout the source code for this example from the cutelyst git repository as per the instructions in
 
 >TODO
 
-##CREATE A CUTELYST PROJECT#
+## CREATE A CUTELYST PROJECT ##
 
 Cutelyst provides ? a number of helper scripts that can be used to quickly flesh out the basic structure of your application.
 
