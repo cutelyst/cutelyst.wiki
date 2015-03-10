@@ -154,7 +154,7 @@ To create a Grantlee view, add to src/hello.cpp:
     bool Hello::init()
     {
         ....
-        registerView(new ViewEngine("Grantlee"))
+        registerView(new ViewEngine("Grantlee"));
         ....
     }
 
@@ -186,6 +186,18 @@ Create a controller named "Site" by executing the cutelyst command:
 
     $ cutelyst --controller Site
 This will create a src/site.cpp and src/site.h files. If you bring site.h up in your editor, you can see that there's not much there to see.
+
+We now need to register this controller (unfortunately C++/Qt's introspection has it's limitations), so in src/hello.cpp add:
+
+    ....
+    #include "site.h"
+    ....
+    bool Hello::init()
+    {
+        ....
+        registerController(new Site);
+        ....
+    }
 
 In src/site.h, add the following method:
 
