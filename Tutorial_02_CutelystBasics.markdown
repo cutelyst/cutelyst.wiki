@@ -1,11 +1,9 @@
-# Cutelyst Basics #
-
 # Overview #
 1. [Introduction] (Tutorial_01_Intro)
 2. [Cutelyst Basics] (Tutorial_02_CutelystBasics)
 3. [More Cutelyst Basics] (Tutorial_03_MoreCutelystBasics)
 
-## DESCRIPTION ##
+# DESCRIPTION #
 
 In this chapter of the tutorial, we will create a very basic Cutelyst web application, demonstrating a number of powerful capabilities, such as:
 
