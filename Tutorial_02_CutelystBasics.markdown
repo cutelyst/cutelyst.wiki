@@ -4,8 +4,8 @@
 
 In this chapter of the tutorial, we will create a very basic Cutelyst web application, demonstrating a number of powerful capabilities, such as:
 
-Helper Scripts
-Cutelyst helper scripts that can be used to rapidly bootstrap the skeletal structure of an application.
+Developer Helper Command
+Cutelyst developer helper command that can be used to rapidly bootstrap the skeletal structure of an application.
 
 MVC
 Model/View/Controller (MVC) provides an architecture that facilitates a clean "separation of control" between the different portions of your application. Given that many other documents cover this subject in detail, MVC will not be discussed in depth here. In short:
@@ -25,107 +25,76 @@ You can checkout the source code for this example from the cutelyst git reposito
 
 ## CREATE A CUTELYST PROJECT ##
 
-Cutelyst provides ? a number of helper scripts that can be used to quickly flesh out the basic structure of your application.
+Cutelyst provides a number of options in it's developer command that can be used to quickly flesh out the basic structure of your application.
 
->TODO
-In this first chapter of the tutorial, use the Cutelyst cutelyst script to initialize the framework for an application called Hello:
+In this first chapter of the tutorial, use the Cutelyst cutelyst command to initialize the framework for an application called Hello:
 
-    $ cutelyst Hello
+    $ cutelyst --create-app Hello
     created "Hello"
     created "Hello/src"
     created "Hello/root"
     ...
 
-The cutelystl helper script will display the names of the directories and files it creates:
+The cutelyst helper command will display the names of the directories and files it creates:
 
-    Changes               # Record of application changes
-    src                   # Lib directory for your app's Perl modules
-        Hello             # Application main code directory
-            Controller    # Directory for Controller modules 
-            Model         # Directory for Models
-            View          # Directory for Views
-        Hello.pm          # Base application module
-    CMakeLists.txt           # CMake file to build application
-    hello.conf            # Application configuration file
-    README                # README file
+    CMakeLists.txt        # CMake file to build application
+    src                   # Application main code directory
+        CMakeLists.txt    # CMake file with the settings to find your code
+        root.cpp          # Sample Root controller implementation
+        root.h            # Sample Root controller header
+        hello.cpp         # Base application implementation
+        hello.h           # Base application header
     root                  # Equiv of htdocs, dir for templates, css, javascript
-        favicon.ico
         static            # Directory for static files
-            images        # Directory for image files used in welcome screen
 
-Though it's too early for any significant celebration, we already have a functioning application. We can use the Cutelyst supplied script to start up a development server and view the default Cutelyst page in your browser. All scripts in the script directory should be run from the base directory of your application, so change to the Hello directory.
+Since Cutelyst is build with C++ and so is your application, you need to first
+compile it. To do so make sure you didn't forget the "cd Hello" from the previous step,
+get in the build directory "cd build" and issue the cmake command "cmake ..". If all your
+dependencies are found and no errors are raises issue the make "make" command.
 
-Run the following command to start up the built-in development web server (make sure you didn't forget the "cd Hello" from the previous step):
+Though it's too early for any significant celebration, we almost have a functioning application. We can use the Cutelyst supplied command to start up a development server and view the default Cutelyst page in your browser.
 
-Note: The "-r" argument enables reloading on code changes so you don't have to stop and start the server when you update code. Most of the rest of the tutorial will assume that you are using "-r" when you start the development server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
+Run the following command to start up the built-in development web server:
 
-    $ script/hello_server.pl -r
-    [debug] Debug messages enabled
-    [debug] Statistics enabled
-    [debug] Loaded plugins:
-    .----------------------------------------------------------------------------.
-    | Catalyst::Plugin::ConfigLoader  0.30                                       |
-    '----------------------------------------------------------------------------'
+Note: The "-r" argument enables reloading when you have rebuild your code changes so you don't have to stop and start the server when you update code. Most of the rest of the tutorial will assume that you are using "-r" when you start the development server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
+
+    $ cutelyst --server -r
+    cutelyst.uwsgi[debug] Cutelyst loading application: /home/daniel/code/Hello/build/src/libHello.so
+    cutelyst.uwsgi[debug] Loaded application: "Hello"
+    cutelyst.dispatcher[debug] 
+    Loaded Private actions:
+    .--------------+-------+-------------.
+    | Private      | Class | Method      |
+    .--------------+-------+-------------.
+    | /End         | Root  | End         |
+    | /defaultPage | Root  | defaultPage |
+    | /index       | Root  | index       |
+    .--------------+-------+-------------.
     
-    [debug] Loaded dispatcher "Catalyst::Dispatcher"
-    [debug] Loaded engine "Catalyst::Engine"
-    [debug] Found home "/home/catalyst/Hello"
-    [debug] Loaded Config "/home/catalyst/Hello/hello.conf"
-    [debug] Loaded components:
-    .-----------------------------------------------------------------+----------.
-    | Class                                                           | Type     |
-    +-----------------------------------------------------------------+----------+
-    | Hello::Controller::Root                                         | instance |
-    '-----------------------------------------------------------------+----------'
-    
-    [debug] Loaded Private actions:
-    .----------------------+--------------------------------------+--------------.
-    | Private              | Class                                | Method       |
-    +----------------------+--------------------------------------+--------------+
-    | /default             | Hello::Controller::Root              | default      |
-    | /end                 | Hello::Controller::Root              | end          |
-    | /index               | Hello::Controller::Root              | index        |
-    '----------------------+--------------------------------------+--------------'
-    
-    [debug] Loaded Path actions:
-    .-------------------------------------+--------------------------------------.
-    | Path                                | Private                              |
-    +-------------------------------------+--------------------------------------+
-    | /                                   | /index                               |
-    | /                                   | /default                             |
-    '-------------------------------------+--------------------------------------'
-    
-    [info] Hello powered by Catalyst 5.90002
-    HTTP::Server::PSGI: Accepting connections at http://0:3000/
-Point your web browser to http://localhost:3000 (substituting a different hostname or IP address as appropriate) and you should be greeted by the Catalyst welcome screen (if you get some other welcome screen or an "Index" screen, you probably forgot to specify port 3000 in your URL). Information similar to the following should be appended to the logging output of the development server:
+    Loaded Path actions:
+    .------+--------------.
+    | Path | Private      |
+    .------+--------------.
+    | /... | /defaultPage |
+    | /    | /index       |
+    .------+--------------.
 
-    [info] Hello powered by Catalyst 5.90002
-    HTTP::Server::PSGI: Accepting connections at http://0:3000/
-    [info] *** Request 1 (0.067/s) [19026] [Tue Aug 30 17:24:32 2011] ***
-    [debug] "GET" request for "/" from "192.168.245.2"
-    [debug] Path is "/"
-    [debug] Response Code: 200; Content-Type: text/html; charset=utf-8; Content-Length: 5613
-    [info] Request took 0.040895s (24.453/s)
-    .------------------------------------------------------------+-----------.
-    | Action                                                     | Time      |
-    +------------------------------------------------------------+-----------+
-    | /index                                                     | 0.000916s |
-    | /end                                                       | 0.000877s |
-    '------------------------------------------------------------+-----------'
+Point your web browser to http://localhost:3000 (substituting a different hostname or IP address as appropriate) and you should be greeted by the Cutelyst welcome screen (if you get some other welcome screen or an "Index" screen, you probably forgot to specify port 3000 in your URL). Information similar to the following should be appended to the logging output of the development server:
+
+    cutelyst.dispatcher[debug] Path is "/"
+    cutelyst.stats[debug] Response Code: 200; Content-Type: ; Content-Length: 37
+    cutelyst.stats[debug] Request took: 0.047638s
 Note: Press Ctrl-C to break out of the development server if necessary.
 
-HELLO WORLD ^
+## HELLO WORLD ##
 
 The Simplest Way
 
-The Root.pm controller is a place to put global actions that usually execute on the root URL. Open the lib/Hello/Controller/Root.pm file in your editor. You will see the "index" subroutine, which is responsible for displaying the welcome screen that you just saw in your browser.
+The Root.h controller is a place to put global actions that usually execute on the root URL. Open the src/Root.h  and src/Root.cpp files in your editor. You will see the "index" method, which is responsible for displaying the welcome screen that you just saw in your browser.
 
-    sub index :Path :Args(0) {
-        my ( $self, $c ) = @_;
-    
-        # Hello World
-        $c->response->body( $c->welcome_message );
-    }
+    C_ATTR(index, :Path :Args(0))
+    void index(Context *ctx);
+
 Later on you'll want to change that to something more reasonable, such as a "404" message or a redirect, but for now just leave it alone.
 
 The "$c" here refers to the Catalyst context, which is used to access the Catalyst application. In addition to many other things, the Catalyst context provides access to "response" and "request" objects. (See Catalyst::Runtime, Catalyst::Response, and Catalyst::Request)
