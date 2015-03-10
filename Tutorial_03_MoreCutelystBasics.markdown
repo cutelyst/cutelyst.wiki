@@ -41,63 +41,56 @@ Use the Cutelyst cutelyst command to add a controller for book-related actions:
 
 Then edit src/books.h and add the following method to the controller:
 
-    /**
-     * Fetch all book objects and pass to books/list.html in stash to be displayed
-     */
-    C_ATTR(list, :Local)
-    void list(Context *ctx);
-
+```c++
+/**
+ * Fetch all book objects and pass to books/list.html in stash to be displayed
+ */
+C_ATTR(list, :Local)
+void list(Context *ctx);
+```
 And in src/books.cpp the implementation:
 
-    void Books::list(Context *ctx)
-    {
-        // ctx is the Cutelyst::Context that's used to 'glue together'
-        // the various components that make up the application
-  
-        // Retrieve all of the book records as book model objects and store in the
-        // stash where they can be accessed by the Grantlee template
-        // ctx->stash()["books"] = sql result;
-        // But, for now, use this code until we create the model later
-        ctx->stash()["books"] = "";
-    
-        // Set the Grantlee template to use. You will almost always want to do this
-        // in your action methods (action methods respond to user input in
-        // your controllers).
-        ctx->stash()["template"] = "books/list.html";
-    }
+```c++
+void Books::list(Context *ctx)
+{
+    // ctx is the Cutelyst::Context that's used to 'glue together'
+    // the various components that make up the application
 
+    // Retrieve all of the book records as book model objects and store in the
+    // stash where they can be accessed by the Grantlee template
+    // ctx->stash()["books"] = sql result;
+    // But, for now, use this code until we create the model later
+    ctx->stash()["books"] = "";
+
+    // Set the Grantlee template to use. You will almost always want to do this
+    // in your action methods (action methods respond to user input in
+    // your controllers).
+    ctx->stash()["template"] = "books/list.html";
+}
+```
 Here we see "Cutelyst Context object", which is automatically passed as the first argument to all Cutelyst action methods. It is used to pass information between components and provide access to Cutelyst and plugin functionality.
 
 Cutelyst Controller actions are regular C++ class methods, but they make use of attributes (the ":Local" inside the C_ATTR macro which also makes the method invokable) to provide additional information to the Cutelyst dispatcher logic (note that there can be an optional space between the colon and the attribute name; you will see attributes written both ways). Most Cutelyst Controllers use one of five action types:
 
-:Private -- Use :Private (or place your method under private section) for methods that you want to make into an action, but you do not want Cutelyst to directly expose the method to your users. Cutelyst will not map :Private methods to a URI. Use them for various sorts of "special" methods (the Begin, Auto, etc. discussed below) or for methods you want to be able to forward or detach to. (If the method is a "plain old method" that you don't want to be an action at all, then just define the method without any attribute -- you can call it in your code, but the Cutelyst dispatcher will ignore it.
+**:Private** -- Use :Private (or place your method under private section) for methods that you want to make into an action, but you do not want Cutelyst to directly expose the method to your users. Cutelyst will not map :Private methods to a URI. Use them for various sorts of "special" methods (the Begin, Auto, etc. discussed below) or for methods you want to be able to forward or detach to. (If the method is a "plain old method" that you don't want to be an action at all, then just define the method without any attribute -- you can call it in your code, but the Cutelyst dispatcher will ignore it.
 There are five types of "special" built-in :Private actions: Begin, End, Default, Index, and Auto.
 
 With Begin, End, Default, Index private actions, only the most specific action of each type will be called. For example, if you define a Begin action in your controller it will override a Begin action in your application/root controller -- only the action in your controller will be called.
 Unlike the other actions where only a single method is called for each request, every Auto action along the chain of namespaces will be called. Each Auto action will be called from the application/root controller down through the most specific class.
 
-:Path -- :Path actions let you map a method to an explicit URI path. For example, ":Path('list')" in src/books.pm would match on the URL http://localhost:3000/books/list, but ":Path('/list')" would match on http://localhost:3000/list (because of the leading slash). You can use :Args() to specify how many arguments an action should accept.
+**:Path** -- :Path actions let you map a method to an explicit URI path. For example, ":Path('list')" in src/books.pm would match on the URL http://localhost:3000/books/list, but ":Path('/list')" would match on http://localhost:3000/list (because of the leading slash). You can use :Args() to specify how many arguments an action should accept.
 
-:Local -- :Local is merely a shorthand for ":Path('_name_of_method_')". For example, these are equivalent: "C_ATTR(create_book, :Local) ... (Context*) {...}" and "C_ATTR(create_book, :Path("create_book")) ... {...}".
-:Global -- :Global is merely a shorthand for ":Path('/_name_of_method_')". For example, these are equivalent: "C_ATTR(create_book, :Global) ... {...}" and "C_ATTR(create_book, :Path("/create_book")) ... {...}".
-*:Chained* -- Newer Cutelyst applications tend to use the Chained dispatch form of action types because of its power and flexibility. It allows a series of controller methods to be automatically dispatched when servicing a single user request. See Cutelyst::Manual::Tutorial::04_BasicCRUD and Cutelyst::DispatchType::Chained for more information on chained actions.
+**:Local** -- :Local is merely a shorthand for ":Path('_name_of_method_')". For example, these are equivalent: "C_ATTR(create_book, :Local) ... (Context*) {...}" and "C_ATTR(create_book, :Path("create_book")) ... {...}".
+
+**:Global** -- :Global is merely a shorthand for ":Path('/_name_of_method_')". For example, these are equivalent: "C_ATTR(create_book, :Global) ... {...}" and "C_ATTR(create_book, :Path("/create_book")) ... {...}".
+
+**:Chained** -- Newer Cutelyst applications tend to use the Chained dispatch form of action types because of its power and flexibility. It allows a series of controller methods to be automatically dispatched when servicing a single user request. See Cutelyst::Manual::Tutorial::04_BasicCRUD and Cutelyst::DispatchType::Chained for more information on chained actions.
 
 ## CATALYST VIEWS ##
 
 As mentioned in Chapter 2 of the tutorial, views are where you render output, typically for display in the user's web browser (but can generate other types of output such as PDF or JSON). The code in lib/MyApp/View selects the type of view to use, with the actual rendering template found in the root directory. As with virtually every aspect of Cutelyst, options abound when it comes to the specific view technology you adopt inside your application. However, most Cutelyst applications use the Template Toolkit, known as TT (for more information on TT, see http://www.template-toolkit.org). Other somewhat popular view technologies include Mason (http://www.masonhq.com and http://www.masonbook.com) and HTML::Template (http://html-template.sourceforge.net).
 
-Create a Cutelyst View
-
-When using TT for the Cutelyst view, the main helper script is Cutelyst::Helper::View::TT. You may also come across references to Cutelyst::Helper::View::TTSite, but its use is now deprecated.
-
-For our book application, enter the following command to enable the TT style of view rendering:
-
-    $ script/myapp_create.pl view HTML TT
-     exists "/home/catalyst/MyApp/script/../lib/MyApp/View"
-     exists "/home/catalyst/MyApp/script/../t"
-     created "/home/catalyst/MyApp/script/../lib/MyApp/View/HTML.pm"
-     created "/home/catalyst/MyApp/script/../t/view_HTML.t"
-This creates a view called HTML (the first argument) in a file called HTML.pm that uses Cutelyst::View::TT (the second argument) as the "rendering engine".
+### Create a Cutelyst View ###
 
 It is now up to you to decide how you want to structure your view layout. For the tutorial, we will start with a very simple TT template to initially demonstrate the concepts, but quickly migrate to a more typical "wrapper page" type of configuration (where the "wrapper" controls the overall "look and feel" of your site from a single file or set of files).
 
