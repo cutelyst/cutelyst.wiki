@@ -92,16 +92,18 @@ The Simplest Way
 
 The Root.h controller is a place to put global actions that usually execute on the root URL. Open the src/Root.h  and src/Root.cpp files in your editor. You will see the "index" method, which is responsible for displaying the welcome screen that you just saw in your browser.
 
+```c++
     // Root.h
     C_ATTR(index, :Path :Args(0))
     void index(Context *ctx);
-
+```
+```c++
     // Root.cpp
     void Root::index(Context *ctx)
     {
         ctx->response()->body() = ctx->welcomeMessage();
     }
-
+```
 Later on you'll want to change that to something more reasonable, such as a "404" message or a redirect, but for now just leave it alone.
 
 The "ctx" here refers to the Cutelyst context, which is used to access the Cutelyst application. In addition to many other things, the Cutelyst context provides access to "response" and "request" objects. (See Cutelyst::Context, Cutelyst::Response, and Cutelyst::Request)
@@ -116,10 +118,12 @@ The default is to map URLs to controller names, it is simple to create hierarchi
 
 While you leave the cutelyst --server -r command running the development server in one window (don't forget the "-r" at the end!), open another window and add the following subroutine to your src/Root.h file:
 
+```c++
     C_ATTR(hello, :Global)
     void hello(Context *ctx) {
         ctx->response()->body() = "Hello, World!";
     }
+```
 
 NOTE: It's recommended to keep the implementation of the methods in the cpp file, this avoids recompiling other parts of your code that include this header, we keep it in the header here to save space.
 
@@ -147,7 +151,7 @@ In the Cutelyst world a "View" itself is not a page of XHTML or a template desig
 
 To create a Grantlee view, add to src/hello.cpp:
 
-    $ script/hello_create.pl view HTML TT
+```c++
     ....
     #include <Cutelyst/Plugins/viewengine.h>
     ....
@@ -157,24 +161,27 @@ To create a Grantlee view, add to src/hello.cpp:
         registerView(new ViewEngine("Grantlee"));
         ....
     }
+```
 
 Now that the View exists, Cutelyst will be able to use it to display the view templates using the "process" method that it inherits from the Cutelyst::View class.
 
 Grantlee is a very full-featured template facility, with excellent documentation at http://www.grantlee.org, but since this is not a Grantlee tutorial, we'll stick to only basic usage here (and explore some of the more common Grantlee features in later chapters of the tutorial).
 
 Create a root/hello.html template file (put it in the root under the Hello directory that is the base of your application). Here is a simple sample:
-
-    <p>
-        This is a Grantlee view template, called '{{ template }}'.
-    </p>
+```html
+<p>
+    This is a Grantlee view template, called '{{ template }}'.
+</p>
+```
 {{ and }} are markers for the Grantlee parts of the template. Inside you can access Cutelyst variables and classes, and use Grantlee directives. In this case, we're using a special Cutelyst variable that defines the name of the template file (hello.html). The rest of the template is normal HTML.
 
 Change the hello method in lib/Hello/Controller/Root.pm to the following:
-
-    C_ATTR(hello, :Global)
-    void hello(Context *ctx) {
-        ctx->stash()["template"] = "hello.html";
-    }
+```c++
+C_ATTR(hello, :Global)
+void hello(Context *ctx) {
+    ctx->stash()["template"] = "hello.html";
+}
+```
 
 This time, instead of doing ctx->response()->body(), you are setting the value of the "template" hash key in the Cutelyst "stash", an area for putting information to share with other parts of your application. The "template" key determines which template will be displayed at the end of the request cycle. Cutelyst controllers have a default "End" action for all methods which causes the first (or default) view to be rendered (unless there's a ctx->response()->body() statement). So your template will be magically displayed at the end of your method.
 
@@ -189,6 +196,7 @@ This will create a src/site.cpp and src/site.h files. If you bring site.h up in 
 
 We now need to register this controller (unfortunately C++/Qt's introspection has it's limitations), so in src/hello.cpp add:
 
+```c++
     ....
     #include "site.h"
     ....
@@ -198,14 +206,17 @@ We now need to register this controller (unfortunately C++/Qt's introspection ha
         registerController(new Site);
         ....
     }
+```
 
 In src/site.h, add the following method:
 
+```c++
     C_ATTR(test, :Local)
     void test(Context *ctx) {
         ctx->stash()["username"] = "John";
         ctx->stash()["template"] = "site/test.html";
     }
+```
 
 Notice the "Local" attribute on the test method. This will cause the test action (now that we have assigned an "action type" to the method it appears as a "controller action" to Cutelyst) to be executed on the "controller/method" URL, or, in this case, "site/test". We will see additional information on controller actions throughout the rest of the tutorial, but if you are curious take a look at "Actions" in Cutelyst::Action API.
 
