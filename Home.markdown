@@ -5,10 +5,6 @@ _"Catalyst is an open-source Perl MVC web framework that encourages rapid develo
 
 The same applies to Cutelyst too, except from the programming language (C++11) and toolkit (Qt5), in fact their APIs are very similar.
 
-## Get Excited! ##
-
-* [Cutelyst Performance](CutelystPerformance)
-
 ## Get Started ##
 
 * [Cutelyst Overview](CutelystOverview)
@@ -17,3 +13,8 @@ The same applies to Cutelyst too, except from the programming language (C++11) a
 * [API Documentation](http://api.cutelyst.org) 
 * [Engines](Engines)
 * [Catalyst Flow Chart](http://dev.catalystframework.org/attachment/wiki/WikiStart/catalyst-flow.png), yes the same logic applies to Cutelyst
+
+## Get Excited! ##
+
+* [Cutelyst Performance](CutelystPerformance)
+* [Cutelyst tutorial](Tutorial_01_Intro)
