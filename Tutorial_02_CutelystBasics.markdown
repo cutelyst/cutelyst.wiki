@@ -121,6 +121,8 @@ While you leave the cutelyst --server -r command running the development server 
         ctx->response()->body() = "Hello, World!";
     }
 
+NOTE: It's recommended to keep the implementation of the methods in the cpp file, this avoids recompiling other parts of your code that include this header, we keep it in the header here to save space.
+
 Run make again and notice in the window running the Development Server that you should get output similar to the following:
     
     Attempting to restart the server
@@ -182,29 +184,29 @@ After saving the file and issuing make, the development server should automatica
 
 Create a controller named "Site" by executing the cutelyst command:
 
-    $ script/hello_create.pl controller Site
-This will create a lib/Hello/Controller/Site.pm file (and a test file). If you bring Site.pm up in your editor, you can see that there's not much there to see.
+    $ cutelyst --controller Site
+This will create a src/site.cpp and src/site.h files. If you bring site.h up in your editor, you can see that there's not much there to see.
 
-In lib/Hello/Controller/Site.pm, add the following method:
+In src/site.h, add the following method:
 
-    sub test :Local {
-        my ( $self, $c ) = @_;
-    
-        $c->stash(username => 'John',
-                  template => 'site/test.tt');
+    C_ATTR(test, :Local)
+    void test(Context *ctx) {
+        ctx->stash()["username"] = "John";
+        ctx->stash()["template"] = "site/test.html";
     }
-Notice the "Local" attribute on the test method. This will cause the test action (now that we have assigned an "action type" to the method it appears as a "controller action" to Catalyst) to be executed on the "controller/method" URL, or, in this case, "site/test". We will see additional information on controller actions throughout the rest of the tutorial, but if you are curious take a look at "Actions" in Catalyst::Manual::Intro.
 
-It's not actually necessary to set the template value as we do here. By default TT will attempt to render a template that follows the naming pattern "controller/method.tt", and we're following that pattern here. However, in other situations you will need to specify the template (such as if you've "forwarded" to the method, or if it doesn't follow the default naming convention).
+Notice the "Local" attribute on the test method. This will cause the test action (now that we have assigned an "action type" to the method it appears as a "controller action" to Cutelyst) to be executed on the "controller/method" URL, or, in this case, "site/test". We will see additional information on controller actions throughout the rest of the tutorial, but if you are curious take a look at "Actions" in Cutelyst::Action API.
+
+It's not actually necessary to set the template value as we do here. By default Grantlee will attempt to render a template that follows the naming pattern "controller/method.html", and we're following that pattern here. However, in other situations you will need to specify the template (such as if you've "forwarded" to the method, or if it doesn't follow the default naming convention).
 
 We've also put the variable "username" into the stash, for use in the template.
 
 Make a subdirectory "site" in the "root" directory.
 
     $ mkdir root/site
-Create a new template file in that directory named root/site/test.tt and include a line like:
+Create a new template file in that directory named root/site/test.html and include a line like:
 
-    <p>Hello, [% username %]!</p>
-Once the server automatically restarts, notice in the server output that /site/test is listed in the Loaded Path actions. Go to http://localhost:3000/site/test in your browser and you should see your test.tt file displayed, including the name "John" that you set in the controller.
+    <p>Hello, {{ username }}!</p>
+Rebuild, and once the server automatically restarts, notice in the server output that /site/test is listed in the Loaded Path actions. Go to http://localhost:3000/site/test in your browser and you should see your test.html file displayed, including the name "John" that you set in the controller.
 
-You can jump to the next chapter of the tutorial here: More Catalyst Basics
+You can jump to the next chapter of the tutorial here: More Cutelyst Basics
