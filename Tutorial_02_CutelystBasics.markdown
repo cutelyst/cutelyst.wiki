@@ -104,7 +104,7 @@ The Root.h controller is a place to put global actions that usually execute on t
 
 Later on you'll want to change that to something more reasonable, such as a "404" message or a redirect, but for now just leave it alone.
 
-The "ctx" here refers to the Cutelyst context, which is used to access the Cutelyst application. In addition to many other things, the Cutelyst context provides access to "response" and "request" objects. (See Cutelyst::Application, Cutelyst::Response, and Cutelyst::Request)
+The "ctx" here refers to the Cutelyst context, which is used to access the Cutelyst application. In addition to many other things, the Cutelyst context provides access to "response" and "request" objects. (See Cutelyst::Context, Cutelyst::Response, and Cutelyst::Request)
 
 ctx->response()->body() sets the HTTP response (see Cutelyst::Response), while ctx->welcomeMessage() is a special method that returns the welcome message that you saw in your browser.
 
@@ -116,86 +116,71 @@ The default is to map URLs to controller names, it is simple to create hierarchi
 
 While you leave the cutelyst --server -r command running the development server in one window (don't forget the "-r" at the end!), open another window and add the following subroutine to your src/Root.h file:
 
-    C_ATTR(hello, :Global);
+    C_ATTR(hello, :Global)
     void hello(Context *ctx) {
         ctx->response()->body() = "Hello, World!";
     }
 
 Run make again and notice in the window running the Development Server that you should get output similar to the following:
-
-    Saw changes to the following files:
-     - /home/catalyst/Hello/lib/Hello/Controller/Root.pm (modify)
     
     Attempting to restart the server
     ...
-    [debug] Loaded Private actions:
-    .----------------------+--------------------------------------+--------------.
-    | Private              | Class                                | Method       |
-    +----------------------+--------------------------------------+--------------+
-    | /default             | Hello::Controller::Root              | default      |
-    | /end                 | Hello::Controller::Root              | end          |
-    | /index               | Hello::Controller::Root              | index        |
-    | /hello               | Hello::Controller::Root              | hello        |
-    '----------------------+--------------------------------------+--------------'
+    Loaded Private actions:
+    .--------------+-------+-------------.
+    | Private      | Class | Method      |
+    .--------------+-------+-------------.
+    | /End         | Root  | End         |
+    | /defaultPage | Root  | defaultPage |
+    | /hello       | Root  | hello       |
+    | /index       | Root  | index       |
+    .--------------+-------+-------------.
     ...
-The development server noticed the change in Hello::Controller::Root and automatically restarted itself.
+The development server noticed the change in build/src/libHello.so and automatically restarted itself.
 
 Go to http://localhost:3000/hello to see "Hello, World!". Also notice that the newly defined 'hello' action is listed under "Loaded Private actions" in the development server debug output.
 
-Hello, World! Using a View and a Template
+## Hello, World! Using a View and a Template ##
 
-In the Catalyst world a "View" itself is not a page of XHTML or a template designed to present a page to a browser. Rather, it is the module that determines the type of view -- HTML, PDF, XML, etc. For the thing that generates the content of that view (such as a Template Toolkit template file), the actual templates go under the "root" directory.
+In the Cutelyst world a "View" itself is not a page of XHTML or a template designed to present a page to a browser. Rather, it is the module that determines the type of view -- HTML, PDF, XML, etc. For the thing that generates the content of that view (such as a Grantlee template file), the actual templates go under the "root" directory.
 
-To create a TT view, run:
+To create a Grantlee view, add to src/hello.cpp:
 
     $ script/hello_create.pl view HTML TT
-This creates the lib/Hello/View/HTML.pm module, which is a subclass of Catalyst::View::TT.
+    ....
+    #include <Cutelyst/Plugins/viewengine.h>
+    ....
+    bool Hello::init()
+    {
+        ....
+        registerView(new ViewEngine("Grantlee"))
+        ....
+    }
 
-The "view" keyword tells the create script that you are creating a view.
-The first argument "HTML" tells the script to name the View module "HTML.pm", which is a commonly used name for TT views. You can name it anything you want, such as "MyView.pm". If you have more than one view, be sure to set the default_view in Hello.pm (See Catalyst::View::TT for more details on setting this).
-The final "TT" tells Catalyst the type of the view, with "TT" indicating that you want to use a Template Toolkit view.
-If you look at lib/Hello/View/HTML.pm you will find that it only contains a config statement to set the TT extension to ".tt".
+Now that the View exists, Cutelyst will be able to use it to display the view templates using the "process" method that it inherits from the Cutelyst::View class.
 
-Now that the HTML.pm "View" exists, Catalyst will autodiscover it and be able to use it to display the view templates using the "process" method that it inherits from the Catalyst::View::TT class.
+Grantlee is a very full-featured template facility, with excellent documentation at http://www.grantlee.org, but since this is not a Grantlee tutorial, we'll stick to only basic usage here (and explore some of the more common Grantlee features in later chapters of the tutorial).
 
-Template Toolkit is a very full-featured template facility, with excellent documentation at http://template-toolkit.org/, but since this is not a TT tutorial, we'll stick to only basic TT usage here (and explore some of the more common TT features in later chapters of the tutorial).
-
-Create a root/hello.tt template file (put it in the root under the Hello directory that is the base of your application). Here is a simple sample:
+Create a root/hello.html template file (put it in the root under the Hello directory that is the base of your application). Here is a simple sample:
 
     <p>
-        This is a TT view template, called '[% template.name %]'.
+        This is a Grantlee view template, called '{{ template }}'.
     </p>
-[% and %] are markers for the TT parts of the template. Inside you can access Perl variables and classes, and use TT directives. In this case, we're using a special TT variable that defines the name of the template file (hello.tt). The rest of the template is normal HTML.
+{{ and }} are markers for the Grantlee parts of the template. Inside you can access Cutelyst variables and classes, and use Grantlee directives. In this case, we're using a special Cutelyst variable that defines the name of the template file (hello.html). The rest of the template is normal HTML.
 
 Change the hello method in lib/Hello/Controller/Root.pm to the following:
 
-    sub hello :Global {
-        my ( $self, $c ) = @_;
-    
-        $c->stash(template => 'hello.tt');
+    C_ATTR(hello, :Global)
+    void hello(Context *ctx) {
+        ctx->stash()["template"] = "hello.html";
     }
-This time, instead of doing $c->response->body(), you are setting the value of the "template" hash key in the Catalyst "stash", an area for putting information to share with other parts of your application. The "template" key determines which template will be displayed at the end of the request cycle. Catalyst controllers have a default "end" action for all methods which causes the first (or default) view to be rendered (unless there's a $c->response->body() statement). So your template will be magically displayed at the end of your method.
 
-After saving the file, the development server should automatically restart (again, the tutorial is written to assume that you are using the "-r" option -- manually restart it if you aren't), and look at http://localhost:3000/hello in your web browser again. You should see the template that you just created.
+This time, instead of doing ctx->response()->body(), you are setting the value of the "template" hash key in the Cutelyst "stash", an area for putting information to share with other parts of your application. The "template" key determines which template will be displayed at the end of the request cycle. Cutelyst controllers have a default "End" action for all methods which causes the first (or default) view to be rendered (unless there's a ctx->response()->body() statement). So your template will be magically displayed at the end of your method.
 
-TIP: If you keep the server running with "-r" in a "background window," don't let that window get totally hidden... if you have a syntax error in your code, the debug server output will contain the error information.
+After saving the file and issuing make, the development server should automatically restart (again, the tutorial is written to assume that you are using the "-r" option -- manually restart it if you aren't), and look at http://localhost:3000/hello in your web browser again. You should see the template that you just created.
 
-Note: You will probably run into a variation of the "stash" statement above that looks like:
+## CREATE A SIMPLE CONTROLLER AND AN ACTION ##
 
-    $c->stash->{template} = 'hello.tt';
-Although this style is still relatively common, the approach we used previous is becoming more common because it allows you to set multiple stash variables in one line. For example:
-
-    $c->stash(template => 'hello.tt', foo => 'bar', 
-              another_thing => 1);
-You can also set multiple stash values with a hashref:
-
-    $c->stash({template => 'hello.tt', foo => 'bar', 
-              another_thing => 1});
-Any of these formats work, but the $c->stash(name => value); style is growing in popularity -- you may wish to use it all the time (even when you are only setting a single value).
-
-CREATE A SIMPLE CONTROLLER AND AN ACTION ^
-
-Create a controller named "Site" by executing the create script:
+Create a controller named "Site" by executing the cutelyst command:
 
     $ script/hello_create.pl controller Site
 This will create a lib/Hello/Controller/Site.pm file (and a test file). If you bring Site.pm up in your editor, you can see that there's not much there to see.
