@@ -92,31 +92,36 @@ The Simplest Way
 
 The Root.h controller is a place to put global actions that usually execute on the root URL. Open the src/Root.h  and src/Root.cpp files in your editor. You will see the "index" method, which is responsible for displaying the welcome screen that you just saw in your browser.
 
+    // Root.h
     C_ATTR(index, :Path :Args(0))
     void index(Context *ctx);
 
+    // Root.cpp
+    void Root::index(Context *ctx)
+    {
+        ctx->response()->body() = ctx->welcomeMessage();
+    }
+
 Later on you'll want to change that to something more reasonable, such as a "404" message or a redirect, but for now just leave it alone.
 
-The "$c" here refers to the Catalyst context, which is used to access the Catalyst application. In addition to many other things, the Catalyst context provides access to "response" and "request" objects. (See Catalyst::Runtime, Catalyst::Response, and Catalyst::Request)
+The "ctx" here refers to the Cutelyst context, which is used to access the Cutelyst application. In addition to many other things, the Cutelyst context provides access to "response" and "request" objects. (See Cutelyst::Application, Cutelyst::Response, and Cutelyst::Request)
 
-$c->response->body sets the HTTP response (see Catalyst::Response), while $c->welcome_message is a special method that returns the welcome message that you saw in your browser.
+ctx->response()->body() sets the HTTP response (see Cutelyst::Response), while ctx->welcomeMessage() is a special method that returns the welcome message that you saw in your browser.
 
-The ":Path :Args(0)" after the method name are attributes which determine which URLs will be dispatched to this method. (You might see ":Private" if you are using an older version of Catalyst, but using that with "default" or "index" is currently deprecated. If so, you should also probably upgrade before continuing the tutorial.)
+The ":Path :Args(0)" in the C_ATTR macro are attributes which determine which URLs will be dispatched to this method.
 
-Some MVC frameworks handle dispatching in a central place. Catalyst, by policy, prefers to handle URL dispatching with attributes on controller methods. There is a lot of flexibility in specifying which URLs to match. This particular method will match all URLs, because it doesn't specify the path (nothing comes after "Path"), but will only accept a URL without any args because of the ":Args(0)".
+Some MVC frameworks handle dispatching in a central place. Cutelyst, by policy, prefers to handle URL dispatching with attributes on controller methods. There is a lot of flexibility in specifying which URLs to match. This particular method will match all URLs, because it doesn't specify the path (nothing comes after "Path"), but will only accept a URL without any args because of the ":Args(0)".
 
-The default is to map URLs to controller names, and because of the way that Perl handles namespaces through package names, it is simple to create hierarchical structures in Catalyst. This means that you can create controllers with deeply nested actions in a clean and logical way. For example, the URL http://hello.com/admin/articles/create maps to the package Hello::Controller::Admin::Articles, and the create method.
+The default is to map URLs to controller names, it is simple to create hierarchical structures in Cutelyst by using the C_NAMESPACE macro.
 
-While you leave the script/hello_server.pl -r command running the development server in one window (don't forget the "-r" at the end!), open another window and add the following subroutine to your lib/Hello/Controller/Root.pm file:
+While you leave the cutelyst --server -r command running the development server in one window (don't forget the "-r" at the end!), open another window and add the following subroutine to your src/Root.h file:
 
-    sub hello :Global {
-        my ( $self, $c ) = @_;
-    
-        $c->response->body("Hello, World!");
+    C_ATTR(hello, :Global);
+    void hello(Context *ctx) {
+        ctx->response()->body() = "Hello, World!";
     }
-TIP: See Appendix 1 for tips on removing the leading spaces when cutting and pasting example code from POD-based documents.
 
-Notice in the window running the Development Server that you should get output similar to the following:
+Run make again and notice in the window running the Development Server that you should get output similar to the following:
 
     Saw changes to the following files:
      - /home/catalyst/Hello/lib/Hello/Controller/Root.pm (modify)
