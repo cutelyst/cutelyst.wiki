@@ -365,243 +365,164 @@ Now open src/books.cpp and add the code to fetch the list of books:
 + #include <QtSql>
 + #include "myapp.h"
 void Books::list(Context *ctx)
+{
 +     QSqlQuery query;
 +     if (query.exec("SELECT * FROM book")) {
 +         ctx->stash()["books"] = MyApp::sqlQueryToStash(&query);
 +     }
-    =head2 list
+}
 ```
-    
-    Fetch all book objects and pass to books/list.tt2 in stash to be displayed
-    
-    =cut
-    
-    sub list :Local {
-        # Retrieve the usual Perl OO '$self' for this object. $c is the Cutelyst
-        # 'Context' that's used to 'glue together' the various components
-        # that make up the application
-        my ($self, $c) = @_;
-    
-        # Retrieve all of the book records as book model objects and store
-        # in the stash where they can be accessed by the TT template
-        $c->stash(books => [$c->model('DB::Book')->all]);
-    
-        # Set the TT template to use.  You will almost always want to do this
-        # in your action methods (action methods respond to user input in
-        # your controllers).
-        $c->stash(template => 'books/list.tt2');
-    }
-TIP: You may see the $c->model('DB::Book') un-commented above written as $c->model('DB')->resultset('Book'). The two are equivalent. Either way, $c->model returns a DBIx::Class::ResultSet which handles queries against the database and iterating over the set of results that is returned.
-
-We are using the ->all to fetch all of the books. DBIC supports a wide variety of more advanced operations to easily do things like filtering and sorting the results. For example, the following could be used to sort the results by descending title:
-
-    $c->model('DB::Book')->search({}, {order_by => 'title DESC'});
-Some other examples are provided in "Complex WHERE clauses" in DBIx::Class::Manual::Cookbook, with additional information found at "search" in DBIx::Class::ResultSet, "Searching" in DBIx::Class::Manual::FAQ, DBIx::Class::Manual::Intro and Cutelyst::Model::DBIC::Schema.
 
 Test Run The Application
 
-First, let's enable an environment variable that causes DBIx::Class to dump the SQL statements used to access the database. This is a helpful trick when you are trying to debug your database-oriented code. Press Ctrl-C to break out of the development server and enter:
+First let's rebuild the application and make sure everything got built:
+```bash
+$ make
+```
 
-    $ export DBIC_TRACE=1
-    $ script/myapp_server.pl -r
-This assumes you are using bash as your shell -- adjust accordingly if you are using a different shell (for example, under tcsh, use setenv DBIC_TRACE 1).
+Then launch the Cutelyst development server:
 
-NOTE: You can also set this in your code using $class->storage->debug(1);. See DBIx::Class::Manual::Troubleshooting for details (including options to log to a file instead of displaying to the Cutelyst development server log).
-
-Then launch the Cutelyst development server. The log output should display something like:
-
-    $ script/myapp_server.pl -r
-    [debug] Debug messages enabled
-    [debug] Statistics enabled
-    [debug] Loaded plugins:
-    .----------------------------------------------------------------------------.
-    | Cutelyst::Plugin::ConfigLoader  0.30                                       |
-    | Cutelyst::Plugin::StackTrace  0.11                                         |
-    '----------------------------------------------------------------------------'
-    
-    [debug] Loaded dispatcher "Cutelyst::Dispatcher"
-    [debug] Loaded engine "Cutelyst::Engine"
-    [debug] Found home "/home/catalyst/MyApp"
-    [debug] Loaded Config "/home/catalyst/MyApp/myapp.conf"
-    [debug] Loaded components:
-    .-----------------------------------------------------------------+----------.
-    | Class                                                           | Type     |
-    +-----------------------------------------------------------------+----------+
-    | MyApp::Controller::Books                                        | instance |
-    | MyApp::Controller::Root                                         | instance |
-    | MyApp::Model::DB                                                | instance |
-    | MyApp::Model::DB::Author                                        | class    |
-    | MyApp::Model::DB::Book                                          | class    |
-    | MyApp::Model::DB::BookAuthor                                    | class    |
-    | MyApp::View::HTML                                               | instance |
-    '-----------------------------------------------------------------+----------'
-    
-    [debug] Loaded Private actions:
-    .----------------------+--------------------------------------+--------------.
-    | Private              | Class                                | Method       |
-    +----------------------+--------------------------------------+--------------+
-    | /default             | MyApp::Controller::Root              | default      |
-    | /end                 | MyApp::Controller::Root              | end          |
-    | /index               | MyApp::Controller::Root              | index        |
-    | /books/index         | MyApp::Controller::Books             | index        |
-    | /books/list          | MyApp::Controller::Books             | list         |
-    '----------------------+--------------------------------------+--------------'
-    
-    [debug] Loaded Path actions:
-    .-------------------------------------+--------------------------------------.
-    | Path                                | Private                              |
-    +-------------------------------------+--------------------------------------+
-    | /                                   | /default                             |
-    | /                                   | /index                               |
-    | /books                              | /books/index                         |
-    | /books/list                         | /books/list                          |
-    '-------------------------------------+--------------------------------------'
-    
-    [info] MyApp powered by Cutelyst 5.80020
-    HTTP::Server::PSGI: Accepting connections at http://0:3000
-NOTE: Be sure you run the script/myapp_server.pl command from the 'base' directory of your application, not inside the script directory itself or it will not be able to locate the myapp.db database file. You can use a fully qualified or a relative path to locate the database file, but we did not specify that when we ran the model helper earlier.
-
+```bash
+$ cutelyst --server -r
+```
 Some things you should note in the output above:
 
-Cutelyst::Model::DBIC::Schema dynamically created three model classes, one to represent each of the three tables in our database (MyApp::Model::DB::Author, MyApp::Model::DB::BookAuthor, and MyApp::Model::DB::Book).
-The "list" action in our Books controller showed up with a path of /books/list.
-Point your browser to http://localhost:3000 and you should still get the Cutelyst welcome page.
-
-Next, to view the book list, change the URL in your browser to http://localhost:3000/books/list. You should get a list of the five books loaded by the myapp01.sql script above without any formatting. The rating for each book should appear on each row, but the "Author(s)" column will still be blank (we will fill that in later).
-
-Also notice in the output of the script/myapp_server.pl that DBIx::Class used the following SQL to retrieve the data:
-
-    SELECT me.id, me.title, me.rating FROM book me
-because we enabled DBIC_TRACE.
+To view the book list, change the URL in your browser to http://localhost:3000/books/list. You should get a list of the five books loaded by the myapp01.sql script above without any formatting. The rating for each book should appear on each row, but the "Author(s)" column will still be blank (we will fill that in later).
 
 You now have the beginnings of a simple but workable web application. Continue on to future sections and we will develop the application more fully.
 
-CREATE A WRAPPER FOR THE VIEW ^
+## CREATE A WRAPPER FOR THE VIEW ##
 
-When using TT, you can (and should) create a wrapper that will literally wrap content around each of your templates. This is certainly useful as you have one main source for changing things that will appear across your entire site/application instead of having to edit many individual files.
+When using Grantlee, you can (and should) create a wrapper that will literally wrap content around each of your templates. This is certainly useful as you have one main source for changing things that will appear across your entire site/application instead of having to edit many individual files.
 
-Configure HTML.pm For The Wrapper
+### Configure the view in myapp.cpp For The Wrapper ###
 
-In order to create a wrapper, you must first edit your TT view and tell it where to find your wrapper file.
+In order to create a wrapper, you must first edit your view object and tell it where to find your wrapper file.
 
-Edit your TT view in lib/MyApp/View/HTML.pm and change it to match the following:
+Edit your view in src/myapp.cpp and change it to match the following:
 
-    __PACKAGE__->config(
-        # Change default TT extension
-        TEMPLATE_EXTENSION => '.tt2',
-        # Set the location for TT files
-        INCLUDE_PATH => [
-                MyApp->path_to( 'root', 'src' ),
-            ],
-        # Set to 1 for detailed timer stats in your HTML as comments
-        TIMER              => 0,
-        # This is your wrapper template located in the 'root/src'
-        WRAPPER => 'wrapper.tt2',
-    );
+```c++
+bool MyApp::init()
+{
+    ...
+    ViewEngine *view = new ViewEngine("Grantlee", this);
+    ...
+    view->setWrapper("wrapper.html");
+    ...
+}
+```
+
 Create the Wrapper Template File and Stylesheet
 
-Next you need to set up your wrapper template. Basically, you'll want to take the overall layout of your site and put it into this file. For the tutorial, open root/src/wrapper.tt2 and input the following:
+Next you need to set up your wrapper template. Basically, you'll want to take the overall layout of your site and put it into this file. For the tutorial, open root/src/wrapper.html and input the following:
 
-    <?xml version="1.0" encoding="UTF-8"?>
-    <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" [%#
-        %]"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-    <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
-    <head>
-    <title>[% template.title or "My Cutelyst App!" %]</title>
-    <link rel="stylesheet" href="[% c.uri_for('/static/css/main.css') %]" />
-    </head>
+```html
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" [%#
+    %]"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>{{ template }}</title>
+<link rel="stylesheet" href="/static/css/main.css" />
+</head>
+
+<body>
+<div id="outer">
+<div id="header">
+    {% comment %} Insert the page title {% endcomment %}
+    <h1>{{ site.title }}</h1>
+</div>
     
-    <body>
-    <div id="outer">
-    <div id="header">
-        [%# Your logo could go here -%]
-        <img src="[% c.uri_for('/static/images/btn_88x31_powered.png') %]" />
-        [%# Insert the page title -%]
-        <h1>[% template.title or site.title %]</h1>
-    </div>
-    
-    <div id="bodyblock">
-    <div id="menu">
-        Navigation:
-        <ul>
-            <li><a href="[% c.uri_for('/books/list') %]">Home</a></li>
-            <li><a href="[% c.uri_for('/')
-                %]" title="Cutelyst Welcome Page">Welcome</a></li>
+<div id="bodyblock">
+<div id="menu">
+    Navigation:
+    <ul>
+        <li><a href="/books/list">Home</a></li>
+        <li><a href="/" title="Cutelyst Welcome Page">Welcome</a></li>
         </ul>
-    </div><!-- end menu -->
-    
-    <div id="content">
-        [%# Status and error messages %]
-        <span class="message">[% status_msg %]</span>
-        <span class="error">[% error_msg %]</span>
-        [%# This is where TT will stick all of your template's contents. -%]
-        [% content %]
-    </div><!-- end content -->
-    </div><!-- end bodyblock -->
-    
-    <div id="footer">Copyright (c) your name goes here</div>
-    </div><!-- end outer -->
-    
-    </body>
-    </html>
-Notice the status and error message sections in the code above:
+</div><!-- end menu -->
 
-    <span class="status">[% status_msg %]</span>
-    <span class="error">[% error_msg %]</span>
+<div id="content">
+    {% comment %} Status and error messages {% endcomment %}
+        <span class="message">{{ status_msg }}</span>
+        <span class="error">{{ error_msg }}</span>
+    {% comment %} This is where TT will stick all of your template's contents. {% endcomment %}
+    {{ content }}
+</div><!-- end content -->
+</div><!-- end bodyblock -->
+
+<div id="footer">Copyright (c) your name goes here</div>
+</div><!-- end outer -->
+
+</body>
+</html>
+```
+
+Notice the status and error message sections in the code above:
+```html
+    <span class="status">{{ status_msg }}</span>
+    <span class="error">{{ error_msg }}</span>
+```
+
 If we set either message in the Cutelyst stash (e.g., $c->stash->{status_msg} = 'Request was successful!') it will be displayed whenever any view used by that request is rendered. The message and error CSS styles can be customized to suit your needs in the root/static/css/main.css file we create below.
 
 Notes:
 
 The Cutelyst stash only lasts for a single HTTP request. If you need to retain information across requests you can use Cutelyst::Plugin::Session (we will use Cutelyst sessions in the Authentication chapter of the tutorial).
 Although it is beyond the scope of this tutorial, you may wish to use a JavaScript or AJAX tool such as jQuery (http://www.jquery.com) or Dojo (http://www.dojotoolkit.org).
-Create A Basic Stylesheet
+
+### Create A Basic Stylesheet ###
 
 First create a central location for stylesheets under the static directory:
+```bash
+$ mkdir -p root/static/css
+```
 
-    $ mkdir root/static/css
 Then open the file root/static/css/main.css (the file referenced in the stylesheet href link of our wrapper above) and add the following content:
-
-    #header {
-        text-align: center;
-    }
-    #header h1 {
-        margin: 0;
-    }
-    #header img {
-        float: right;
-    }
-    #footer {
-        text-align: center;
-        font-style: italic;
-        padding-top: 20px;
-    }
-    #menu {
-        font-weight: bold;
-        background-color: #ddd;
-    }
-    #menu ul {
-        list-style: none;
-        float: left;
-        margin: 0;
-        padding: 0 0 50% 5px;
-        font-weight: normal;
-        background-color: #ddd;
-        width: 100px;
-    }
-    #content {
-        margin-left: 120px;
-    }
-    .message {
-        color: #390;
-    }
-    .error {
-        color: #f00;
-    }
+```css
+#header {
+    text-align: center;
+}
+#header h1 {
+    margin: 0;
+}
+#header img {
+    float: right;
+}
+#footer {
+    text-align: center;
+    font-style: italic;
+    padding-top: 20px;
+}
+#menu {
+    font-weight: bold;
+    background-color: #ddd;
+}
+#menu ul {
+    list-style: none;
+    float: left;
+    margin: 0;
+    padding: 0 0 50% 5px;
+    font-weight: normal;
+    background-color: #ddd;
+    width: 100px;
+}
+#content {
+    margin-left: 120px;
+}
+.message {
+    color: #390;
+}
+.error {
+    color: #f00;
+}
+```
+    
 You may wish to check out a "CSS Framework" like Emastic (http://code.google.com/p/emastic/) as a way to quickly provide lots of high-quality CSS functionality.
 
 Test Run The Application
 
-Hit "Reload" in your web browser and you should now see a formatted version of our basic book list. (Again, the development server should have automatically restarted when you made changes to lib/MyApp/View/HTML.pm. If you are not using the "-r" option, you will need to hit Ctrl-C and manually restart it. Also note that the development server does NOT need to restart for changes to the TT and static files we created and edited in the root directory -- those updates are handled on a per-request basis.)
+Hit "Reload" in your web browser and you should now see a formatted version of our basic book list. (Again, the development server should have automatically restarted when you run make. If you are not using the "-r" option, you will need to hit Ctrl-C and manually restart it. Also note that the development server does NOT need to restart for changes to the Grantlee and static files we created and edited in the root directory -- those updates are handled on a per-request basis.)
 
 Although our wrapper and stylesheet are obviously very simple, you should see how it allows us to control the overall look of an entire website from two central files. To add new pages to the site, just provide a template that fills in the content section of our wrapper template -- the wrapper will provide the overall feel of the page.
 
