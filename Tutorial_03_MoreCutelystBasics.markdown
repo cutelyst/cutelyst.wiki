@@ -300,11 +300,77 @@ bool MyApp::postFork()
 }
 ```
 
-ENABLE THE MODEL IN THE CONTROLLER ^
+## ENABLE THE MODEL IN THE CONTROLLER ##
 
-Open lib/MyApp/Controller/Books.pm and un-comment the model code we left disabled earlier so that your version matches the following (un-comment the line containing [$c->model('DB::Book')->all] and delete the next 2 lines):
+For the time being QtSql (5.4) or more specifically QSqlQuery doesn't provide any form of introspection, which makes it unusable for QML and Grantlee which require it, because of that we need to read all result and put it into introspectable objects (such as QVariantHash).
 
+Add the following to myapp.h:
+```c++
+...
+#include <QSqlQuery>
+...
+class MyApp : public Application
+...
+public:
+    static QVariant sqlQueryToStash(QSqlQuery *query, bool singleRow = false);
+```
+
+Add the following to myapp.cpp:
+```c++
+QVariant MyApp::sqlQueryToStash(QSqlQuery *query, bool singleRow)
+{
+    int columns = query->record().count();
+    QStringList cols;
+    for (int j = 0; j < columns; ++j) {
+        cols.append(query->record().fieldName(j));
+    }
+
+    QList<QVariantHash> lines;
+    QLocale locale(QLocale::Portuguese, QLocale::Brazil);
+    while (query->next()) {
+        QVariantHash line;
+        for (int j = 0; j < columns; ++j) {
+            const QVariant &value = query->value(j);
+            if (value.isNull()) {
+                line.insert(cols.at(j), value);
+            } else {
+                switch (value.type()) {
+                case QMetaType::Double:
+                    line.insert(cols.at(j),
+                                locale.toString(value.toDouble(), 'f', 2));
+                    break;
+                default:
+                    line.insert(cols.at(j),
+                                value.toString());
+                }
+            }
+        }
+
+        if (singleRow) {
+            return line;
+        }
+        lines.append(line);
+    }
+
+    if (singleRow) {
+        return QVariant();
+    }
+    return QVariant::fromValue(lines);
+}
+```
+The singleRow option allows for when retrieving a single line make it behave as an object rather than a list of objects.
+
+Now open src/books.cpp and add the code to fetch the list of books:
+```diff
++ #include <QtSql>
++ #include "myapp.h"
+void Books::list(Context *ctx)
++     QSqlQuery query;
++     if (query.exec("SELECT * FROM book")) {
++         ctx->stash()["books"] = MyApp::sqlQueryToStash(&query);
++     }
     =head2 list
+```
     
     Fetch all book objects and pass to books/list.tt2 in stash to be displayed
     
