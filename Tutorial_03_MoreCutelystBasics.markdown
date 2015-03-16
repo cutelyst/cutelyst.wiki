@@ -24,16 +24,16 @@ And change the "MyApp" directory the helper created:
     $ cd MyApp
 This creates a similar skeletal structure to what we saw in Chapter 2 of the tutorial, except with MyApp and myapp substituted for Hello and hello.
 
-## EDIT THE LIST OF CATALYST PLUGINS ##
+## CUTELYST PLUGINS ##
 
 Take a look at the file src/myapp.cpp that the helper created above. By default, Cutelyst enables one plugin:
 
 Cutelyst::StaticSimple
 StaticSimple provides an easy way to serve static content, such as images and CSS files, from the development server.
 
-Make sure when adding new plugins you also include them and use registerPlugin() as well as a new dependency within the CMakeLists.txt file.
+Make sure when adding new plugins register them with Application::registerPlugin() as well as adding it's new dependency within the CMakeLists.txt file.
 
-## CREATE A CATALYST CONTROLLER ##
+## CREATE A CUTELYST CONTROLLER ##
 
 As discussed earlier, controllers are where you write methods that interact with user input. Typically, controller methods respond to GET and POST requests from the user's web browser.
 
@@ -93,63 +93,39 @@ Unlike the other actions where only a single method is called for each request, 
 
 ## CATALYST VIEWS ##
 
-As mentioned in Chapter 2 of the tutorial, views are where you render output, typically for display in the user's web browser (but can generate other types of output such as PDF or JSON). The code in lib/MyApp/View selects the type of view to use, with the actual rendering template found in the root directory. As with virtually every aspect of Cutelyst, options abound when it comes to the specific view technology you adopt inside your application. However, most Cutelyst applications use the Template Toolkit, known as TT (for more information on TT, see http://www.template-toolkit.org). Other somewhat popular view technologies include Mason (http://www.masonhq.com and http://www.masonbook.com) and HTML::Template (http://html-template.sourceforge.net).
+As mentioned in Chapter 2 of the tutorial, views are where you render output, typically for display in the user's web browser (but can generate other types of output such as PDF or JSON). The code in src/myapp.cpp selects the type of view to use, with the actual rendering template found in the root directory. As with virtually every aspect of Cutelyst, options abound when it comes to the specific view technology you adopt inside your application. However, most Cutelyst applications use the Grantlee (for more information on TT, see http://www.grantlee.org). At the moment other somewhat popular view technology is ClearSilver (http://www.clearsilver.net/).
 
-### Create a Cutelyst View ###
+### Register a Cutelyst View ###
 
-It is now up to you to decide how you want to structure your view layout. For the tutorial, we will start with a very simple TT template to initially demonstrate the concepts, but quickly migrate to a more typical "wrapper page" type of configuration (where the "wrapper" controls the overall "look and feel" of your site from a single file or set of files).
+It is now up to you to decide how you want to structure your view layout. For the tutorial, we will start with a very simple Grantlee template to initially demonstrate the concepts, but quickly migrate to a more typical "wrapper page" type of configuration (where the "wrapper" controls the overall "look and feel" of your site from a single file or set of files).
 
-Edit lib/MyApp/View/HTML.pm and you should see something similar to the following:
-
-    __PACKAGE__->config(
-        TEMPLATE_EXTENSION => '.tt',
-        render_die => 1,
-    );
-And update it to match:
-
-    __PACKAGE__->config(
-        # Change default TT extension
-        TEMPLATE_EXTENSION => '.tt2',
-        render_die => 1,
-    );
-This changes the default extension for Template Toolkit from '.tt' to '.tt2'.
-
-You can also configure components in your application class. For example, Edit lib/MyApp.pm and you should see the default configuration above the call to _PACKAGE__->setup (your defaults could be different depending on the version of Cutelyst you are using):
-
-    __PACKAGE__->config(
-        name => 'MyApp',
-        # Disable deprecated behavior needed by old applications
-        disable_component_resolution_regex_fallback => 1,
-    );
-Change this to match the following (insert a new __PACKAGE__->config below the existing statement):
-
-    __PACKAGE__->config(
-        name => 'MyApp',
-        # Disable deprecated behavior needed by old applications
-        disable_component_resolution_regex_fallback => 1,
-    );
-    __PACKAGE__->config(
-        # Configure the view
-        'View::HTML' => {
-            #Set the location for TT files
-            INCLUDE_PATH => [
-                __PACKAGE__->path_to( 'root', 'src' ),
-            ],
-        },
-    );
+```c++
+....
+#include <Cutelyst/Plugins/viewengine.h>
+....
+bool Hello::init()
+{
+    ....
+    ViewEngine *view = new ViewEngine("Grantlee", this);
+    view->setIncludePaths(pathTo({"root", "src"}));
+    registerView(view);
+    ....
+}
+```
 This changes the base directory for your template files from root to root/src.
 
-Please stick with the settings above for the duration of the tutorial, but feel free to use whatever options you desire in your applications (as with most things in Perl, there's more than one way to do it...).
+Please stick with the settings above for the duration of the tutorial, but feel free to use whatever options you desire in your applications.
 
-Note: We will use root/src as the base directory for our template files, with a full naming convention of root/src/_controller_name_/_action_name_.tt2. Another popular option is to use root/ as the base (with a full filename pattern of root/_controller_name_/_action_name_.tt2).
+Note: We will use root/src as the base directory for our template files, with a full naming convention of root/src/_controller_name_/_action_name_.html. Another popular option is to use root/ as the base (with a full filename pattern of root/_controller_name_/_action_name_.html).
 
-Create a TT Template Page
+Create a Grantlee Template Page
 
 First create a directory for book-related TT templates:
-
+```bash
     $ mkdir -p root/src/books
-Then create root/src/books/list.tt2 in your editor and enter:
-
+```
+Then create root/src/books/list.html in your editor and enter:
+```html
     [% # This is a TT comment. -%]
     
     [%- # Provide a title -%]
@@ -171,6 +147,7 @@ Then create root/src/books/list.tt2 in your editor and enter:
       </tr>
     [% END -%]
     </table>
+```
 As indicated by the inline comments above, the META title line uses TT's META feature to provide a title to the "wrapper" that we will create later (and essentially does nothing at the moment). Meanwhile, the FOREACH loop iterates through each book model object and prints the title and rating fields.
 
 The [% and %] tags are used to delimit Template Toolkit code. TT supports a wide variety of directives for "calling" other files, looping, conditional logic, etc. In general, TT simplifies the usual range of Perl operators down to the single dot (".") operator. This applies to operations as diverse as method calls, hash lookups, and list index values (see Template::Manual::Variables for details and examples). In addition to the usual Template::Toolkit module Pod documentation, you can access the TT manual at https://metacpan.org/module/Template::Manual.
