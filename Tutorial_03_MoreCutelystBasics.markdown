@@ -122,43 +122,37 @@ Create a Grantlee Template Page
 
 First create a directory for book-related TT templates:
 ```bash
-    $ mkdir -p root/src/books
+$ mkdir -p root/src/books
 ```
 Then create root/src/books/list.html in your editor and enter:
 ```html
-    [% # This is a TT comment. -%]
-    
-    [%- # Provide a title -%]
-    [% META title = 'Book List' -%]
-    
-    [% # Note That the '-' at the beginning or end of TT code  -%]
-    [% # "chomps" the whitespace/newline at that end of the    -%]
-    [% # output (use View Source in browser to see the effect) -%]
-    
-    [% # Some basic HTML with a loop to display books -%]
-    <table>
-    <tr><th>Title</th><th>Rating</th><th>Author(s)</th></tr>
-    [% # Display each book in a table row %]
-    [% FOREACH book IN books -%]
-      <tr>
-        <td>[% book.title %]</td>
-        <td>[% book.rating %]</td>
-        <td></td>
-      </tr>
-    [% END -%]
-    </table>
+{% comment %}This is a Grantlee comment.{% endcomment %}
+
+{% comment %}Some basic HTML with a loop to display books{% endcomment %}
+<table>
+<tr><th>Title</th><th>Rating</th><th>Author(s)</th></tr>
+{% comment %}Display each book in a table row{% endcomment %}
+{% for book in books %}
+  <tr>
+    <td>{{ book.title }}</td>
+    <td>{{ book.rating }}</td>
+    <td></td>
+  </tr>
+{% endfor %}
+</table>
 ```
-As indicated by the inline comments above, the META title line uses TT's META feature to provide a title to the "wrapper" that we will create later (and essentially does nothing at the moment). Meanwhile, the FOREACH loop iterates through each book model object and prints the title and rating fields.
+As indicated by the inline comments above, the **for** loop iterates through each book model object and prints the title and rating fields.
 
-The [% and %] tags are used to delimit Template Toolkit code. TT supports a wide variety of directives for "calling" other files, looping, conditional logic, etc. In general, TT simplifies the usual range of Perl operators down to the single dot (".") operator. This applies to operations as diverse as method calls, hash lookups, and list index values (see Template::Manual::Variables for details and examples). In addition to the usual Template::Toolkit module Pod documentation, you can access the TT manual at https://metacpan.org/module/Template::Manual.
+The {% and %} tags are used to delimit Grantlee code. Grantlee supports a wide variety of directives for "calling" other files, looping, conditional logic, etc. In general, Grantlee simplifies the usual range of Qt introspection properties down to the single dot (".") operator. This applies to properties, hash lookups, and list index values.
 
-TIP: While you can build all sorts of complex logic into your TT templates, you should in general keep the "code" part of your templates as simple as possible. If you need more complex logic, create helper methods in your model that abstract out a set of code into a single call from your TT template. (Note that the same is true of your controller logic as well -- complex sections of code in your controllers should often be pulled out and placed into your model objects.) In Chapter 4 of the tutorial we will explore some extremely helpful and powerful features of DBIx::Class that allow you to pull code out of your views and controllers and place it where it rightfully belongs in a model class.
+TIP: While you can build all sorts of complex logic into your Grantlee templates, you should in general keep the "code" part of your templates as simple as possible.
 
-Test Run The Application
+### Test Run The Application ###
 
 To test your work so far, first start the development server:
-
-    $ script/myapp_server.pl -r
+```bash
+$ cutelyst --server -r
+```
 Then point your browser to http://localhost:3000 and you should still get the Cutelyst welcome page. Next, change the URL in your browser to http://localhost:3000/books/list. If you have everything working so far, you should see a web page that displays nothing other than our column headers for "Title", "Rating", and "Author(s)" -- we will not see any books until we get the database and model working below.
 
 If you run into problems getting your application to run correctly, it might be helpful to refer to some of the debugging techniques covered in the Debugging chapter of the tutorial.
