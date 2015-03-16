@@ -98,97 +98,104 @@ If you then click the "Return to list" link, you should find that there are now 
 
 Although the example above uses the same Local action type for the method that we saw in the previous chapter of the tutorial, there is an alternate approach that allows us to be more specific while also paving the way for more advanced capabilities. Change the method declaration for url_create in src/books.h you entered above to match the following:
 
-    sub url_create :Chained('/') :PathPart('books/url_create') :Args(3) {
-        # In addition to self & context, get the title, rating, &
-        # author_id args from the URL.  Note that Cutelyst automatically
-        # puts the first 3 arguments worth of extra information after the 
-        # "/<controller_name>/<action_name/" into @_ because we specified
-        # "Args(3)".  The args are separated  by the '/' char on the URL.
-        my ($self, $c, $title, $rating, $author_id) = @_;
-    
-        ...
+```diff
+-    C_ATTR(url_create, :Local)
++    C_ATTR(url_create, :Chained("/") :PathPart("books/url_create") :Args(3))
+```
+
 This converts the method to take advantage of the Chained action/dispatch type. Chaining lets you have a single URL automatically dispatch to several controller methods, each of which can have precise control over the number of arguments that it will receive. A chain can essentially be thought of having three parts -- a beginning, a middle, and an end. The bullets below summarize the key points behind each of these parts of a chain:
 
-Beginning
-Use ":Chained('/')" to start a chain
-Get arguments through CaptureArgs()
-Specify the path to match with PathPart()
-Middle
-Link to previous part of the chain with :Chained('_name_')
-Get arguments through CaptureArgs()
-Specify the path to match with PathPart()
-End
-Link to previous part of the chain with :Chained('_name_')
-Do NOT get arguments through "CaptureArgs()," use "Args()" instead to end a chain
-Specify the path to match with PathPart()
-In our url_create method above, we have combined all three parts into a single method: :Chained('/') to start the chain, :PathPart('books/url_create') to specify the base URL to match, and :Args(3) to capture exactly three arguments and to end the chain.
+* Beginning
+ * Use **:Chained("/")** to start a chain
+ * Get arguments through CaptureArgs()
+ * Specify the path to match with PathPart()
+* Middle
+ * Link to previous part of the chain with :Chained("_name_")
+ * Get arguments through CaptureArgs()
+ * Specify the path to match with PathPart()
+* End
+ * Link to previous part of the chain with :Chained("_name_")
+ * Do NOT get arguments through "CaptureArgs()," use "Args()" instead to end a chain
+ * Specify the path to match with PathPart()
 
-As we will see shortly, a chain can consist of as many "links" as you wish, with each part capturing some arguments and doing some work along the way. We will continue to use the Chained action type in this chapter of the tutorial and explore slightly more advanced capabilities with the base method and delete feature below. But Chained dispatch is capable of far more. For additional information, see "Action types" in Cutelyst::Manual::Intro, Cutelyst::DispatchType::Chained, and the 2006 Advent calendar entry on the subject: http://www.catalystframework.org/calendar/2006/10.
+In our url_create method above, we have combined all three parts into a single method: :Chained("/") to start the chain, :PathPart("books/url_create") to specify the base URL to match, and :Args(3) to capture exactly three arguments and to end the chain.
 
-Try the Chained Action
+As we will see shortly, a chain can consist of as many "links" as you wish, with each part capturing some arguments and doing some work along the way. We will continue to use the Chained action type in this chapter of the tutorial and explore slightly more advanced capabilities with the base method and delete feature below. But Chained dispatch is capable of far more.
+
+### Try the Chained Action ###
 
 If you look back at the development server startup logs from your initial version of the url_create method (the one using the :Local attribute), you will notice that it produced output similar to the following:
-
-    [debug] Loaded Path actions:
-    .-------------------------------------+--------------------------------------.
-    | Path                                | Private                              |
-    +-------------------------------------+--------------------------------------+
-    | /                                   | /default                             |
-    | /                                   | /index                               |
-    | /books                              | /books/index                         |
-    | /books/list                         | /books/list                          |
-    | /books/url_create                   | /books/url_create                    |
-    '-------------------------------------+--------------------------------------'
+```
+Loaded Path actions:
+.-----------------------+-------------------.
+| Path                  | Private           |
+.-----------------------+-------------------.
+| /...                  | /defaultPage      |
+| /                     | /index            |
+| /books                | /books/index      |
+| /books/list/...       | /books/list       |
+| /books/url_create/... | /books/url_create |
+.-----------------------+-------------------.
+```
 When the development server restarts after our conversion to Chained dispatch, the debug output should change to something along the lines of the following:
+```
+Loaded Path actions:
+.-----------------+--------------.
+| Path            | Private      |
+.-----------------+--------------.
+| /...            | /defaultPage |
+| /               | /index       |
+| /books          | /books/index |
+| /books/list/... | /books/list  |
+.-----------------+--------------.
 
-    [debug] Loaded Path actions:
-    .-------------------------------------+--------------------------------------.
-    | Path                                | Private                              |
-    +-------------------------------------+--------------------------------------+
-    | /                                   | /default                             |
-    | /                                   | /index                               |
-    | /books                              | /books/index                         |
-    | /books/list                         | /books/list                          |
-    '-------------------------------------+--------------------------------------'
-    
-    [debug] Loaded Chained actions:
-    .-------------------------------------+--------------------------------------.
-    | Path Spec                           | Private                              |
-    +-------------------------------------+--------------------------------------+
-    | /books/url_create/*/*/*             | /books/url_create                    |
-    '-------------------------------------+--------------------------------------'
+Loaded Chained actions:
+.-------------------------+-------------.
+| Path Spec               | Private     |
+.-------------------------+-------------.
+| /books/url_create/*/*/* | /url_create |
+.-------------------------+-------------.
+```
 url_create has disappeared from the "Loaded Path actions" section but it now shows up under the newly created "Loaded Chained actions" section. And the "/*/*/*" portion clearly shows our requirement for three arguments.
 
 As with our non-chained version of url_create, use your browser to enter the following URL:
 
     http://localhost:3000/books/url_create/TCPIP_Illustrated_Vol-2/5/4
-You should see the same "Added book 'TCPIP_Illustrated_Vol-2' by 'Stevens' with a rating of 5." along with a dump of the new book model object. Click the "Return to list" link, and you should find that there are now seven books shown (two copies of TCPIP_Illustrated_Vol-2).
 
-Refactor to Use a 'base' Method to Start the Chains
+You should see the same "Added book 'TCPIP_Illustrated_Vol-2' by 'Stevens' with a rating of 5.". Click the "Return to list" link, and you should find that there are now seven books shown (two copies of TCPIP_Illustrated_Vol-2).
 
-Let's make a quick update to our initial Chained action to show a little more of the power of chaining. First, open lib/MyApp/Controller/Books.pm in your editor and add the following method:
+### Refactor to Use a 'base' Method to Start the Chains ###
 
-    =head2 base
-    
-    Can place common logic to start chained dispatch here
-    
-    =cut
-    
-    sub base :Chained('/') :PathPart('books') :CaptureArgs(0) {
-        my ($self, $c) = @_;
-    
-        # Store the ResultSet in stash so it's available for other methods
-        $c->stash(resultset => $c->model('DB::Book'));
-    
-        # Print a message to the debug log
-        $c->log->debug('*** INSIDE BASE METHOD ***');
-    }
-Here we print a log message and store the DBIC ResultSet in $c->stash->{resultset} so that it's automatically available for other actions that chain off base. If your controller always needs a book ID as its first argument, you could have the base method capture that argument (with :CaptureArgs(1)) and use it to pull the book object with ->find($id) and leave it in the stash for later parts of your chains to then act upon. Because we have several actions that don't need to retrieve a book (such as the url_create we are working with now), we will instead add that functionality to a common object action shortly.
+Let's make a quick update to our initial Chained action to show a little more of the power of chaining. First, open src/books.h in your editor and add the following method:
+```c++
+class Books
+{
+public:
+    /**
+     * Can place common logic to start chained dispatch here
+     */
+    C_ATTR(base, :Chained("/") :PathPart("books") :CaptureArgs(0))
+    void base(Context *ctx);
+}
+```
+And on src/books.cpp:
+```c++
+void Books::base(Context *ctx)
+{
+    // Print a message to the debug log
+    qDebug("*** INSIDE BASE METHOD ***");
+}
+```
 
-As for url_create, let's modify it to first dispatch to base. Open up lib/MyApp/Controller/Books.pm and edit the declaration for url_create to match the following:
+Here we print a log message. If your controller always needs a book ID as its first argument, you could have the base method capture that argument (with :CaptureArgs(1)) and use it to pull the book object and leave it in the stash for later parts of your chains to then act upon. Because we have several actions that don't need to retrieve a book (such as the url_create we are working with now), we will instead add that functionality to a common object action shortly.
 
-    sub url_create :Chained('base') :PathPart('url_create') :Args(3) {
-Once you save lib/MyApp/Controller/Books.pm, notice that the development server will restart and our "Loaded Chained actions" section will changed slightly:
+As for url_create, let's modify it to first dispatch to base. Open up src/books.h and edit the declaration for url_create to match the following:
+```c++
+-    C_ATTR(url_create, :Chained("/") :PathPart("books/url_create") :Args(3))
++    C_ATTR(url_create, :Chained("base") :PathPart("url_create") :Args(3))
+```
+
+Once you rebuild your application, notice that the development server will restart and our "Loaded Chained actions" section will changed slightly:
 
     [debug] Loaded Chained actions:
     .-------------------------------------+--------------------------------------.
