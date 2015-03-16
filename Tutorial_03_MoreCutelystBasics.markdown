@@ -2,6 +2,7 @@
 1. [Introduction] (Tutorial_01_Intro)
 2. [Cutelyst Basics] (Tutorial_02_CutelystBasics)
 3. [More Cutelyst Basics] (Tutorial_03_MoreCutelystBasics)
+3. [Basic CRUD] (Tutorial_04_BasicCRUD)
 
 ## DESCRIPTION ##
 
@@ -10,15 +11,16 @@ This chapter of the tutorial builds on the work done in Chapter 2 to explore som
 ## CREATE A NEW APPLICATION ##
 
 The remainder of the tutorial will build an application called MyApp. First use the Cutelyst cutelyst command to initialize the framework for the MyApp application (make sure you aren't still inside the directory of the Hello application from the previous chapter of the tutorial or in a directory that already has a "MyApp" subdirectory):
-
-    $ cutelyst --create-app MyApp
-    created "MyApp"
-    created "MyApp/CMakeLists.txt"
-    created "MyApp/build"
-    created "MyApp/root"
-    created "MyApp/src"
-    ...
-    Change to application directory, then build directory and Run "cmake .." to make sure your install is complete
+```
+$ cutelyst --create-app MyApp
+ created "MyApp"
+ created "MyApp/CMakeLists.txt"
+ created "MyApp/build"
+ created "MyApp/root"
+ created "MyApp/src"
+ ...
+Change to application directory, then build directory and Run "cmake .." to make sure your install is complete
+```
 And change the "MyApp" directory the helper created:
 
     $ cd MyApp
@@ -446,8 +448,8 @@ Next you need to set up your wrapper template. Basically, you'll want to take th
     {% comment %} Status and error messages {% endcomment %}
         <span class="message">{{ status_msg }}</span>
         <span class="error">{{ error_msg }}</span>
-    {% comment %} This is where TT will stick all of your template's contents. {% endcomment %}
-    {{ content }}
+    {% comment %} This is where Grantlee will stick all of your template's contents.{% endcomment %}
+    {% include template %}
 </div><!-- end content -->
 </div><!-- end bodyblock -->
 
