@@ -252,58 +252,54 @@ Or:
     5|Designing with Web Standards|5
 As with most other SQL tools, if you are using the full "interactive" environment you need to terminate your SQL commands with a ";" (it's not required if you do a single SQL statement on the command line). Use ".q" to exit from SQLite from the SQLite interactive mode and return to your OS command prompt.
 
-Please note that here we have chosen to use 'singular' table names. This is because the default inflection code for older versions of DBIx::Class::Schema::Loader does NOT handle plurals. There has been much philosophical discussion on whether table names should be plural or singular. There is no one correct answer, as long as one makes a choice and remains consistent with it. If you prefer plural table names (e.g. you think that they are easier to read) then see the documentation in "naming" in DBIx::Class::Schema::Loader::Base (version 0.05 or greater).
-
 For using other databases, such as PostgreSQL or MySQL, see Appendix 2.
 
-DATABASE ACCESS WITH DBIx::Class ^
+## DATABASE ACCESS WITH QtSql ##
 
-Cutelyst can be used with virtually any form of datastore available via Perl. For example, Cutelyst::Model::DBI can be used to access databases through the traditional Perl DBI interface or you can use a model to access files of any type on the filesystem. However, most Cutelyst applications use some form of object-relational mapping (ORM) technology to create objects associated with tables in a relational database, and Matt Trout's DBIx::Class (abbreviated as "DBIC") is the usual choice (this tutorial will use DBIx::Class).
+Cutelyst can be used in conjunction with ORMs such as QxORM (http://www.qxorm.com/) or ODB (http://codesynthesis.com/products/odb/), but for the time being we are going to use QtSql and write our own SQL statements. In future we might write appendixes for them, so for now make sure you have QtSql development packages as well as Qt Sqlite3 driver installed.
 
-Although DBIx::Class has included support for a create=dynamic mode to automatically read the database structure every time the application starts, its use is no longer recommended. While it can make for "flashy" demos, the use of the create=static mode we use below can be implemented just as quickly and provides many advantages (such as the ability to add your own methods to the overall DBIC framework, a technique that we see in Chapter 4).
+Before you continue, make sure your myapp.db database file is in the application's topmost directory.
 
-Create Static DBIx::Class Schema Files
+Now we are going to add the required code open the database connection:
 
-Note: If you are not following along in the Tutorial Virtual Machine, please be sure that you have version 1.27 or higher of DBD::SQLite and version 0.39 or higher of Cutelyst::Model::DBIC::Schema. (The Tutorial VM already has versions that are known to work.) You can get your currently installed version numbers with the following commands.
+First change CMakeLists.txt to find QtSql:
+```diff
+- find_package(Qt5 COMPONENTS Core Network)
++ find_package(Qt5 COMPONENTS Core Network Sql)
+```
+Then src/CMakeLists.txt to include and link to QtSql:
+```diff
+- qt5_use_modules(MyApp Core)
++ qt5_use_modules(MyApp Core Sql)
+```
 
-    $ perl -MCutelyst::Model::DBIC::Schema\ 999
-    $ perl -MDBD::SQLite\ 999
-Before you continue, make sure your myapp.db database file is in the application's topmost directory. Now use the model helper with the create=static option to read the database with DBIx::Class::Schema::Loader and automatically build the required files for us:
+With QtSql we can open a connection to the database once and reuse it for application's lifetime, but it's important to notice that you must not open it before forking a new process, otherwise all child process will share the same connection and the behavior is undefined.
 
-    $ script/myapp_create.pl model DB DBIC::Schema MyApp::Schema \
-        create=static dbi:SQLite:myapp.db \
-        on_connect_do="PRAGMA foreign_keys = ON"
-     exists "/home/catalyst/MyApp/script/../lib/MyApp/Model"
-     exists "/home/catalyst/MyApp/script/../t"
-    Dumping manual schema for MyApp::Schema to directory /home/catalyst/MyApp/script/../lib ...
-    Schema dump completed.
-    created "/home/catalyst/MyApp/script/../lib/MyApp/Model/DB.pm"
-    created "/home/catalyst/MyApp/script/../t/model_DB.t"
-Please note the '\' above. Depending on your environment, you might be able to cut and paste the text as shown or need to remove the '\' character to that the command is all on a single line.
+Add the virtual *postFork()* method to your main application class, there you can return false if your database fails to open:
+```C++
+// myapp.h
+public:
+   ...
+   bool postFork();
+```
 
-The script/myapp_create.pl command breaks down like this:
+```C++
+// myapp.cpp
+...
+#include <QtSql>
+...
+bool MyApp::postFork()
+{
+    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
+    db.setDatabaseName("myapp.db");
+    if (!db.open()) {
+        qCritical() << "Failed to open database:" << db.lastError().text();
+        return false;
+    }
+    return true;
+}
+```
 
-DB is the name of the model class to be created by the helper in the lib/MyApp/Model directory.
-DBIC::Schema is the type of the model to create. This equates to Cutelyst::Model::DBIC::Schema, the standard way to use a DBIC-based model inside of Cutelyst.
-MyApp::Schema is the name of the DBIC schema file written to lib/MyApp/Schema.pm.
-create=static causes DBIx::Class::Schema::Loader to load the schema as it runs and then write that information out into lib/MyApp/Schema.pm and files under the lib/MyApp/Schema directory.
-dbi:SQLite:myapp.db is the standard DBI connect string for use with SQLite.
-And finally, the on_connect_do string requests that DBIx::Class::Schema::Loader create foreign key relationships for us (this is not needed for databases such as PostgreSQL and MySQL, but is required for SQLite). If you take a look at lib/MyApp/Model/DB.pm, you will see that the SQLite pragma is propagated to the Model, so that SQLite's recent (and optional) foreign key enforcement is enabled at the start of every database connection.
-If you look in the lib/MyApp/Schema.pm file, you will find that it only contains a call to the load_namespaces method. You will also find that lib/MyApp contains a Schema subdirectory, which then has a subdirectory called "Result". This "Result" subdirectory then has files named according to each of the tables in our simple database (Author.pm, BookAuthor.pm, and Book.pm). These three files are called "Result Classes" (or "ResultSource Classes") in DBIx::Class nomenclature. Although the Result Class files are named after tables in our database, the classes correspond to the row-level data that is returned by DBIC (more on this later, especially in "EXPLORING THE POWER OF DBIC" in Cutelyst::Manual::Tutorial::04_BasicCRUD).
-
-The idea with the Result Source files created under lib/MyApp/Schema/Result by the create=static option is to only edit the files below the # DO NOT MODIFY THIS OR ANYTHING ABOVE! warning. If you place all of your changes below that point in the file, you can regenerate the automatically created information at the top of each file should your database structure get updated.
-
-Also note the "flow" of the model information across the various files and directories. Cutelyst will initially load the model from lib/MyApp/Model/DB.pm. This file contains a reference to lib/MyApp/Schema.pm, so that file is loaded next. Finally, the call to load_namespaces in Schema.pm will load each of the "Result Class" files from the lib/MyApp/Schema/Result subdirectory. The final outcome is that Cutelyst will dynamically create three table-specific Cutelyst models every time the application starts (you can see these three model files listed in the debug output generated when you launch the application).
-
-Additionally, the lib/MyApp/Schema.pm model can easily be loaded outside of Cutelyst, for example, in command-line utilities and/or cron jobs. lib/MyApp/Model/DB.pm provides a very thin "bridge" between Cutelyst and this external database model. Once you see how we can add some powerful features to our DBIC model in Chapter 4, the elegance of this approach will start to become more obvious.
-
-NOTE: Older versions of Cutelyst::Model::DBIC::Schema use the deprecated DBIx::Class load_classes technique instead of the newer load_namespaces. For new applications, please try to use load_namespaces since it more easily supports a very useful DBIC technique called "ResultSet Classes." If you need to convert an existing application from "load_classes" to "load_namespaces," you can use this process to automate the migration, but first make sure you have version 0.39 of Cutelyst::Model::DBIC::Schema and DBIx::Class::Schema::Loader version 0.05000 or later.
-
-    $ # Re-run the helper to upgrade for you
-    $ script/myapp_create.pl model DB DBIC::Schema MyApp::Schema \
-        create=static naming=current use_namespaces=1 \
-        dbi:SQLite:myapp.db \
-        on_connect_do="PRAGMA foreign_keys = ON"
 ENABLE THE MODEL IN THE CONTROLLER ^
 
 Open lib/MyApp/Controller/Books.pm and un-comment the model code we left disabled earlier so that your version matches the following (un-comment the line containing [$c->model('DB::Book')->all] and delete the next 2 lines):
