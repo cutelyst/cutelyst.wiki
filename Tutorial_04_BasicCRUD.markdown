@@ -196,24 +196,26 @@ As for url_create, let's modify it to first dispatch to base. Open up src/books.
 ```
 
 Once you rebuild your application, notice that the development server will restart and our "Loaded Chained actions" section will changed slightly:
-
-    [debug] Loaded Chained actions:
-    .-------------------------------------+--------------------------------------.
-    | Path Spec                           | Private                              |
-    +-------------------------------------+--------------------------------------+
-    | /books/url_create/*/*/*             | /books/base (0)                      |
-    |                                     | => /books/url_create                 |
-    '-------------------------------------+--------------------------------------'
-The "Path Spec" is the same, but now it maps to two Private actions as we would expect. The base method is being triggered by the /books part of the URL. However, the processing then continues to the url_create method because this method "chained" off base and specified :PathPart('url_create') (note that we could have omitted the "PathPart" here because it matches the name of the method, but we will include it to make the logic as explicit as possible).
+```
+Loaded Chained actions:
+.-------------------------+-----------------.
+| Path Spec               | Private         |
+.-------------------------+-----------------.
+| /books/url_create/*/*/* | /books/base (0) |
+|                         | => /url_create  |
+.-------------------------+-----------------.
+```
+The "Path Spec" is the same, but now it maps to two Private actions as we would expect. The base method is being triggered by the /books part of the URL. However, the processing then continues to the url_create method because this method "chained" off base and specified :PathPart("url_create") (note that we could have omitted the "PathPart" here because it matches the name of the method, but we will include it to make the logic as explicit as possible).
 
 Once again, enter the following URL into your browser:
 
     http://localhost:3000/books/url_create/TCPIP_Illustrated_Vol-2/5/4
+
 The same "Added book 'TCPIP_Illustrated_Vol-2' by 'Stevens' with a rating of 5." message and a dump of the new book object should appear. Also notice the extra "INSIDE BASE METHOD" debug message in the development server output from the base method. Click the "Return to list" link, and you should find that there are now eight books shown. (You may have a larger number of books if you repeated any of the "create" actions more than once. Don't worry about it as long as the number of books is appropriate for the number of times you added new books... there should be the original five books added via myapp01.sql plus one additional book for each time you ran one of the url_create variations above.)
 
-MANUALLY BUILDING A CREATE FORM ^
+### MANUALLY BUILDING A CREATE FORM ###
 
-Although the url_create action in the previous step does begin to reveal the power and flexibility of both Cutelyst and DBIC, it's obviously not a very realistic example of how users should be expected to enter data. This section begins to address that concern (but just barely, see Chapter 9 for better options for handling web-based forms).
+Although the url_create action in the previous step does begin to reveal the power and flexibility of Cutelyst, it's obviously not a very realistic example of how users should be expected to enter data. This section begins to address that concern (but just barely, see Chapter 9 for better options for handling web-based forms).
 
 Add Method to Display The Form
 
