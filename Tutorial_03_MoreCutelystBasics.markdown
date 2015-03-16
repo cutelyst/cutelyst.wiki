@@ -39,10 +39,25 @@ As discussed earlier, controllers are where you write methods that interact with
 
 Use the Cutelyst cutelyst command to add a controller for book-related actions:
 
-    $ cutelyst --controller Books
-     created "/home/daniel/code/MyApp/src/books.h"
-     created "/home/daniel/code/MyApp/src/books.cpp"
-    Now, on your application class include and register the controller.
+```bash
+$ cutelyst --controller Books
+ created "/home/daniel/code/MyApp/src/books.h"
+ created "/home/daniel/code/MyApp/src/books.cpp"
+Now, on your application class include and register the controller.
+```
+
+To register add to your src/myapp.cpp:
+```C++
+...
+#include "books.h"
+...
+bool MyApp::init()
+{
+    ....
+    registerController(new Books);
+    ....
+}
+```
 
 Then edit src/books.h and add the following method to the controller:
 
@@ -103,11 +118,11 @@ It is now up to you to decide how you want to structure your view layout. For th
 ....
 #include <Cutelyst/Plugins/viewengine.h>
 ....
-bool Hello::init()
+bool MyApp::init()
 {
     ....
     ViewEngine *view = new ViewEngine("Grantlee", this);
-    view->setIncludePaths(pathTo({"root", "src"}));
+    view->setIncludePaths({ pathTo({ "root", "src" }) });
     registerView(view);
     ....
 }
@@ -149,65 +164,68 @@ TIP: While you can build all sorts of complex logic into your Grantlee templates
 
 ### Test Run The Application ###
 
-To test your work so far, first start the development server:
+To test your work so far, compile then start the development server:
 ```bash
-$ cutelyst --server -r
+$ make && cutelyst --server -r
 ```
 Then point your browser to http://localhost:3000 and you should still get the Cutelyst welcome page. Next, change the URL in your browser to http://localhost:3000/books/list. If you have everything working so far, you should see a web page that displays nothing other than our column headers for "Title", "Rating", and "Author(s)" -- we will not see any books until we get the database and model working below.
 
 If you run into problems getting your application to run correctly, it might be helpful to refer to some of the debugging techniques covered in the Debugging chapter of the tutorial.
 
-CREATE A SQLITE DATABASE ^
+## CREATE A SQLITE DATABASE ##
 
 In this step, we make a text file with the required SQL commands to create a database table and load some sample data. We will use SQLite (http://www.sqlite.org), a popular database that is lightweight and easy to use. Be sure to get at least version 3. Open myapp01.sql in your editor and enter:
 
-    --
-    -- Create a very simple database to hold book and author information
-    --
-    PRAGMA foreign_keys = ON;
-    CREATE TABLE book (
-            id          INTEGER PRIMARY KEY,
-            title       TEXT ,
-            rating      INTEGER
-    );
-    -- 'book_author' is a many-to-many join table between books & authors
-    CREATE TABLE book_author (
-            book_id     INTEGER REFERENCES book(id) ON DELETE CASCADE ON UPDATE CASCADE,
-            author_id   INTEGER REFERENCES author(id) ON DELETE CASCADE ON UPDATE CASCADE,
-            PRIMARY KEY (book_id, author_id)
-    );
-    CREATE TABLE author (
-            id          INTEGER PRIMARY KEY,
-            first_name  TEXT,
-            last_name   TEXT
-    );
-    ---
-    --- Load some sample data
-    ---
-    INSERT INTO book VALUES (1, 'CCSP SNRS Exam Certification Guide', 5);
-    INSERT INTO book VALUES (2, 'TCP/IP Illustrated, Volume 1', 5);
-    INSERT INTO book VALUES (3, 'Internetworking with TCP/IP Vol.1', 4);
-    INSERT INTO book VALUES (4, 'Perl Cookbook', 5);
-    INSERT INTO book VALUES (5, 'Designing with Web Standards', 5);
-    INSERT INTO author VALUES (1, 'Greg', 'Bastien');
-    INSERT INTO author VALUES (2, 'Sara', 'Nasseh');
-    INSERT INTO author VALUES (3, 'Christian', 'Degu');
-    INSERT INTO author VALUES (4, 'Richard', 'Stevens');
-    INSERT INTO author VALUES (5, 'Douglas', 'Comer');
-    INSERT INTO author VALUES (6, 'Tom', 'Christiansen');
-    INSERT INTO author VALUES (7, 'Nathan', 'Torkington');
-    INSERT INTO author VALUES (8, 'Jeffrey', 'Zeldman');
-    INSERT INTO book_author VALUES (1, 1);
-    INSERT INTO book_author VALUES (1, 2);
-    INSERT INTO book_author VALUES (1, 3);
-    INSERT INTO book_author VALUES (2, 4);
-    INSERT INTO book_author VALUES (3, 5);
-    INSERT INTO book_author VALUES (4, 6);
-    INSERT INTO book_author VALUES (4, 7);
-    INSERT INTO book_author VALUES (5, 8);
+```sql
+--
+-- Create a very simple database to hold book and author information
+--
+PRAGMA foreign_keys = ON;
+CREATE TABLE book (
+        id          INTEGER PRIMARY KEY,
+        title       TEXT ,
+        rating      INTEGER
+);
+-- 'book_author' is a many-to-many join table between books & authors
+CREATE TABLE book_author (
+        book_id     INTEGER REFERENCES book(id) ON DELETE CASCADE ON UPDATE CASCADE,
+        author_id   INTEGER REFERENCES author(id) ON DELETE CASCADE ON UPDATE CASCADE,
+        PRIMARY KEY (book_id, author_id)
+);
+CREATE TABLE author (
+        id          INTEGER PRIMARY KEY,
+        first_name  TEXT,
+        last_name   TEXT
+);
+---
+--- Load some sample data
+---
+INSERT INTO book VALUES (1, 'CCSP SNRS Exam Certification Guide', 5);
+INSERT INTO book VALUES (2, 'TCP/IP Illustrated, Volume 1', 5);
+INSERT INTO book VALUES (3, 'Internetworking with TCP/IP Vol.1', 4);
+INSERT INTO book VALUES (4, 'Perl Cookbook', 5);
+INSERT INTO book VALUES (5, 'Designing with Web Standards', 5);
+INSERT INTO author VALUES (1, 'Greg', 'Bastien');
+INSERT INTO author VALUES (2, 'Sara', 'Nasseh');
+INSERT INTO author VALUES (3, 'Christian', 'Degu');
+INSERT INTO author VALUES (4, 'Richard', 'Stevens');
+INSERT INTO author VALUES (5, 'Douglas', 'Comer');
+INSERT INTO author VALUES (6, 'Tom', 'Christiansen');
+INSERT INTO author VALUES (7, 'Nathan', 'Torkington');
+INSERT INTO author VALUES (8, 'Jeffrey', 'Zeldman');
+INSERT INTO book_author VALUES (1, 1);
+INSERT INTO book_author VALUES (1, 2);
+INSERT INTO book_author VALUES (1, 3);
+INSERT INTO book_author VALUES (2, 4);
+INSERT INTO book_author VALUES (3, 5);
+INSERT INTO book_author VALUES (4, 6);
+INSERT INTO book_author VALUES (4, 7);
+INSERT INTO book_author VALUES (5, 8);
+```
 Then use the following command to build a myapp.db SQLite database:
-
-    $ sqlite3 myapp.db < myapp01.sql
+```bash
+$ sqlite3 myapp.db < myapp01.sql
+```
 If you need to create the database more than once, you probably want to issue the rm myapp.db command to delete the database before you use the sqlite3 myapp.db < myapp01.sql command.
 
 Once the myapp.db database file has been created and initialized, you can use the SQLite command line environment to do a quick dump of the database contents:
