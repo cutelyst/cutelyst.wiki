@@ -7,105 +7,96 @@ Our initial attempt at object creation will utilize the "URL arguments" feature 
 Include a Create Action in the Books Controller
 
 Edit src/books.h and enter the following method:
+```C++
+public:
+    ...
+    /**
+     * Create a book with the supplied title, rating, and author
+     */
+    C_ATTR(url_create, :Local)
+    void url_create(Context *ctx, const QString &title, const QString &rating, const QString &authorId);
+```
 
-    =head2 url_create
-    
-    Create a book with the supplied title, rating, and author
-    
-    =cut
-    
-    sub url_create :Local {
-        # In addition to self & context, get the title, rating, &
-        # author_id args from the URL.  Note that Cutelyst automatically
-        # puts extra information after the "/<controller_name>/<action_name/"
-        # into @_.  The args are separated  by the '/' char on the URL.
-        my ($self, $c, $title, $rating, $author_id) = @_;
-    
-        # Call create() on the book model object. Pass the table
-        # columns/field values we want to set as hash values
-        my $book = $c->model('DB::Book')->create({
-                title  => $title,
-                rating => $rating
-            });
-    
-        # Add a record to the join table for this book, mapping to
-        # appropriate author
-        $book->add_to_book_authors({author_id => $author_id});
-        # Note: Above is a shortcut for this:
-        # $book->create_related('book_authors', {author_id => $author_id});
-    
-        # Assign the Book object to the stash for display and set template
-        $c->stash(book     => $book,
-                  template => 'books/create_done.tt2');
-    
-        # Disable caching for this page
-        $c->response->header('Cache-Control' => 'no-cache');
+And in src/books.cpp:
+```c++
+void Books::url_create(Context *ctx, const QString &title, const QString &rating, const QString &authorId)
+{
+    // In addition to context, get the title, rating, &
+    // author_id args from the URL. Note that Cutelyst automatically
+    // puts extra information after the "/<controller_name>/<action_name/"
+    // as QStrings.  The args are separated  by the '/' char on the URL.
+
+    // Insert the book into it's table
+    QSqlQuery query;
+    query.prepare("INSERT INTO book (title, rating) VALUES (:title, :rating)");
+    query.bindValue(":title", title);
+    query.bindValue(":rating", rating);
+    int bookId = 0;
+    bool error = true;
+    if (query.exec()) {
+        bookId = query.lastInsertId().toInt();
+
+        query.prepare("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)");
+        query.bindValue(":book_id", bookId);
+        query.bindValue(":author_id", authorId);
+        if (query.exec()) {
+            error = false;
+        }
     }
-Notice that Cutelyst takes "extra slash-separated information" from the URL and passes it as arguments in @_ (as long as the number of arguments is not "fixed" using an attribute like :Args(0)). The url_create action then uses a simple call to the DBIC create method to add the requested information to the database (with a separate call to add_to_book_authors to update the join table). As do virtually all controller methods (at least the ones that directly handle user input), it then sets the template that should handle this request.
 
-Also note that we are explicitly setting a no-cache "Cache-Control" header to force browsers using the page to get a fresh copy every time. You could even move this to a auto method in lib/MyApp/Controller/Root.pm and it would automatically get applied to every page in the whole application via a single line of code (remember from Chapter 3, that every auto method gets run in the Controller hierarchy).
+    // On error show the last one
+    if (error) {
+        ctx->stash()["error_msg"] = query.lastError().text();
+    }
+
+    QVariantHash book;
+    book["title"] = title;
+    book["rating"] = rating;
+    book["id"] = bookId;
+
+    // Assign the Book object to the stash for display and set template
+    ctx->stash({
+                   {"book", book},
+                   {"template", "books/create_done.html"}
+               });
+
+    // Disable caching for this page
+    ctx->response()->headers().setHeader("Cache-Control", "no-cache");
+}
+```
+
+Notice that Cutelyst takes "extra slash-separated information" from the URL and passes it as arguments in (as long as the number of arguments is not "fixed" using an attribute like :Args(0)). The url_create action then makes a SQL insert to add the requested information to the database (with a separate call to update the join table). As do virtually all controller methods (at least the ones that directly handle user input), it then sets the template that should handle this request.
+
+Also note that we are explicitly setting a no-cache "Cache-Control" header to force browsers using the page to get a fresh copy every time. You could even move this to a Auto method in src/Root.cpp and it would automatically get applied to every page in the whole application via a single line of code (remember from Chapter 3, that every auto method gets run in the Controller hierarchy).
 
 Include a Template for the 'url_create' Action:
 
-Edit root/src/books/create_done.tt2 and then enter:
+Edit root/src/books/create_done.html and then enter:
+```html
+{% comment %} Output information about the record that was added.  First title.{% endcomment %}
+<p>Added book '{{ book.title }}', got id: '{{ book.id }}'.
 
-    [% # Use the TT Dumper plugin to Data::Dumper variables to the browser   -%]
-    [% # Not a good idea for production use, though. :-)  'Indent=1' is      -%]
-    [% # optional, but prevents "massive indenting" of deeply nested objects -%]
-    [% USE Dumper(Indent=1) -%]
-    
-    [% # Set the page title.  META can 'go back' and set values in templates -%]
-    [% # that have been processed 'before' this template (here it's updating -%]
-    [% # the title in the root/src/wrapper.tt2 wrapper template).  Note that -%]
-    [% # META only works on simple/static strings (i.e. there is no variable -%]
-    [% # interpolation -- if you need dynamic/interpolated content in your   -%]
-    [% # title, set "$c->stash(title => $something)" in the controller).     -%]
-    [% META title = 'Book Created' %]
-    
-    [% # Output information about the record that was added.  First title.   -%]
-    <p>Added book '[% book.title %]'
-    
-    [% # Then, output the last name of the first author -%]
-    by '[% book.authors.first.last_name %]'
-    
-    [% # Then, output the rating for the book that was added -%]
-    with a rating of [% book.rating %].</p>
-    
-    [% # Provide a link back to the list page.  'c.uri_for' builds -%]
-    [% # a full URI; e.g., 'http://localhost:3000/books/list'      -%]
-    <p><a href="[% c.uri_for('/books/list') %]">Return to list</a></p>
-    
-    [% # Try out the TT Dumper (for development only!) -%]
-    <pre>
-    Dump of the 'book' variable:
-    [% Dumper.dump(book) %]
-    </pre>
-The TT USE directive allows access to a variety of plugin modules (TT plugins, that is, not Cutelyst plugins) to add extra functionality to the base TT capabilities. Here, the plugin allows Data::Dumper "pretty printing" of objects and variables. Other than that, the rest of the code should be familiar from the examples in Chapter 3.
+<p><a href="/books/list">Return to list</a></p>
+```
 
 Try the 'url_create' Feature
 
-Make sure the development server is running with the "-r" restart option:
-
-    $ DBIC_TRACE=1 script/myapp_server.pl -r
+Make sure the development server is running with the "-r" restart option and that you rebuild the application with make:
+```bash
+$ cutelyst --server -r
+```
 Note that new path for /books/url_create appears in the startup debug output.
 
 Next, use your browser to enter the following URL:
 
     http://localhost:3000/books/url_create/TCPIP_Illustrated_Vol-2/5/4
-Your browser should display "Added book 'TCPIP_Illustrated_Vol-2' by 'Stevens' with a rating of 5." along with a dump of the new book model object as it was returned by DBIC. You should also see the following DBIC debug messages displayed in the development server log messages if you have DBIC_TRACE set:
+Your browser should display "Added book 'TCPIP_Illustrated_Vol-2' by 'Stevens' with a rating of 5." along with a dump of the new book model object as it was returned by DBIC.
 
-    INSERT INTO book (rating, title) VALUES (?, ?): `5', `TCPIP_Illustrated_Vol-2'
-    INSERT INTO book_author (author_id, book_id) VALUES (?, ?): `4', `6'
-The INSERT statements are obviously adding the book and linking it to the existing record for Richard Stevens. The SELECT statement results from DBIC automatically fetching the book for the Dumper.dump(book).
+If you then click the "Return to list" link, you should find that there are now six books shown (if necessary, Shift+Reload or Ctrl+Reload your browser at the /books/list page).
 
-If you then click the "Return to list" link, you should find that there are now six books shown (if necessary, Shift+Reload or Ctrl+Reload your browser at the /books/list page). You should now see the six DBIC debug messages similar to the following (where N=1-6):
+## CONVERT TO A CHAINED ACTION ##
 
-    SELECT author.id, author.first_name, author.last_name 
-        FROM book_author me  JOIN author author 
-        ON author.id = me.author_id WHERE ( me.book_id = ? ): 'N'
-CONVERT TO A CHAINED ACTION ^
-
-Although the example above uses the same Local action type for the method that we saw in the previous chapter of the tutorial, there is an alternate approach that allows us to be more specific while also paving the way for more advanced capabilities. Change the method declaration for url_create in lib/MyApp/Controller/Books.pm you entered above to match the following:
+Although the example above uses the same Local action type for the method that we saw in the previous chapter of the tutorial, there is an alternate approach that allows us to be more specific while also paving the way for more advanced capabilities. Change the method declaration for url_create in src/books.h you entered above to match the following:
 
     sub url_create :Chained('/') :PathPart('books/url_create') :Args(3) {
         # In addition to self & context, get the title, rating, &
