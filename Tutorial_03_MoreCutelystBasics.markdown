@@ -294,6 +294,7 @@ bool MyApp::postFork()
 {
     QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
     db.setDatabaseName("myapp.db");
+    db.setConnectOptions("foreign_keys = ON");
     if (!db.open()) {
         qCritical() << "Failed to open database:" << db.lastError().text();
         return false;
