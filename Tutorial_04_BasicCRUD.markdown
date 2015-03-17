@@ -52,7 +52,6 @@ void Books::url_create(Context *ctx, const QString &title, const QString &rating
     QVariantHash book;
     book["title"] = title;
     book["rating"] = rating;
-    book["id"] = bookId;
 
     // Assign the Book object to the stash for display and set template
     ctx->stash({
@@ -74,7 +73,7 @@ Include a Template for the 'url_create' Action:
 Edit root/src/books/create_done.html and then enter:
 ```html
 {% comment %} Output information about the record that was added.  First title.{% endcomment %}
-<p>Added book '{{ book.title }}', got id: '{{ book.id }}'.
+<p>Added book '{{ book.title }}'.</p>
 
 <p><a href="/books/list">Return to list</a></p>
 ```
@@ -150,11 +149,11 @@ Loaded Path actions:
 .-----------------+--------------.
 
 Loaded Chained actions:
-.-------------------------+-------------.
-| Path Spec               | Private     |
-.-------------------------+-------------.
-| /books/url_create/*/*/* | /url_create |
-.-------------------------+-------------.
+.-------------------------+-------------------.
+| Path Spec               | Private           |
+.-------------------------+-------------------.
+| /books/url_create/*/*/* | /books/url_create |
+.-------------------------+-------------------.
 ```
 url_create has disappeared from the "Loaded Path actions" section but it now shows up under the newly created "Loaded Chained actions" section. And the "/*/*/*" portion clearly shows our requirement for three arguments.
 
@@ -198,12 +197,12 @@ As for url_create, let's modify it to first dispatch to base. Open up src/books.
 Once you rebuild your application, notice that the development server will restart and our "Loaded Chained actions" section will changed slightly:
 ```
 Loaded Chained actions:
-.-------------------------+-----------------.
-| Path Spec               | Private         |
-.-------------------------+-----------------.
-| /books/url_create/*/*/* | /books/base (0) |
-|                         | => /url_create  |
-.-------------------------+-----------------.
+.-------------------------+-----------------------.
+| Path Spec               | Private               |
+.-------------------------+-----------------------.
+| /books/url_create/*/*/* | /books/base (0)       |
+|                         | => /books/url_create  |
+.-------------------------+-----------------------.
 ```
 The "Path Spec" is the same, but now it maps to two Private actions as we would expect. The base method is being triggered by the /books part of the URL. However, the processing then continues to the url_create method because this method "chained" off base and specified :PathPart("url_create") (note that we could have omitted the "PathPart" here because it matches the name of the method, but we will include it to make the logic as explicit as possible).
 
@@ -219,90 +218,123 @@ Although the url_create action in the previous step does begin to reveal the pow
 
 Add Method to Display The Form
 
-Edit lib/MyApp/Controller/Books.pm and add the following method:
-
-    =head2 form_create
+Edit src/books.h and add the following method:
+```c++
+class Books : public Controller
+{
+public:
+    ...
+    /**
+     * Display form to collect information for book to create
+     */
+    C_ATTR(form_create, :Chained("base") :PathPart("form_create") :Args(0))
+    void form_create(Context *ctx);
+};
+```
     
-    Display form to collect information for book to create
-    
-    =cut
-    
-    sub form_create :Chained('base') :PathPart('form_create') :Args(0) {
-        my ($self, $c) = @_;
-    
-        # Set the TT template to use
-        $c->stash(template => 'books/form_create.tt2');
-    }
+```C++
+void Books::form_create(Context *ctx)
+{
+    // Set the Grantlee Template to use
+    ctx->stash({
+                   {"template", "books/form_create.html"}
+               });
+}
+```
 This action simply invokes a view containing a form to create a book.
 
 Add a Template for the Form
 
-Open root/src/books/form_create.tt2 in your editor and enter:
-
-    [% META title = 'Manual Form Book Create' -%]
-    
-    <form method="post" action="[% c.uri_for('form_create_do') %]">
-    <table>
-      <tr><td>Title:</td><td><input type="text" name="title"></td></tr>
-      <tr><td>Rating:</td><td><input type="text" name="rating"></td></tr>
-      <tr><td>Author ID:</td><td><input type="text" name="author_id"></td></tr>
-    </table>
-    <input type="submit" name="Submit" value="Submit">
-    </form>
+Open root/src/books/form_create.html in your editor and enter:
+```html
+<form method="post" action="form_create_do">
+<table>
+  <tr><td>Title:</td><td><input type="text" name="title"></td></tr>
+  <tr><td>Rating:</td><td><input type="text" name="rating"></td></tr>
+  <tr><td>Author ID:</td><td><input type="text" name="author_id"></td></tr>
+</table>
+<input type="submit" name="Submit" value="Submit">
+</form>
+```
 Note that we have specified the target of the form data as form_create_do, the method created in the section that follows.
 
 Add a Method to Process Form Values and Update Database
 
-Edit lib/MyApp/Controller/Books.pm and add the following method to save the form information to the database:
+Edit src/books.h and add the following method to save the form information to the database:
 
-    =head2 form_create_do
+```c++
+class Books : public Controller
+{
+public:
+    ...
+    /**
+     * Take information from form and add to database
+     */
+    C_ATTR(form_create_do, :Chained("base") :PathPart("form_create_do") :Args(0))
+    void form_create_do(Context *ctx);
+};
+```
     
-    Take information from form and add to database
-    
-    =cut
-    
-    sub form_create_do :Chained('base') :PathPart('form_create_do') :Args(0) {
-        my ($self, $c) = @_;
-    
-        # Retrieve the values from the form
-        my $title     = $c->request->params->{title}     || 'N/A';
-        my $rating    = $c->request->params->{rating}    || 'N/A';
-        my $author_id = $c->request->params->{author_id} || '1';
-    
-        # Create the book
-        my $book = $c->model('DB::Book')->create({
-                title   => $title,
-                rating  => $rating,
-            });
-        # Handle relationship with author
-        $book->add_to_book_authors({author_id => $author_id});
-        # Note: Above is a shortcut for this:
-        # $book->create_related('book_authors', {author_id => $author_id});
-    
-        # Store new model object in stash and set template
-        $c->stash(book     => $book,
-                  template => 'books/create_done.tt2');
+```c++
+void Books::form_create_do(Context *ctx)
+{
+    // Retrieve the values from the form
+    QString title = ctx->request()->param("title", "N/A");
+    QString rating = ctx->request()->param("rating", "N/A");
+    QString authorId = ctx->request()->param("author_id", "1");
+
+    // Insert the book into it's table
+    QSqlQuery query;
+    query.prepare("INSERT INTO book (title, rating) VALUES (:title, :rating)");
+    query.bindValue(":title", title);
+    query.bindValue(":rating", rating);
+    int bookId = 0;
+    bool error = true;
+    if (query.exec()) {
+        bookId = query.lastInsertId().toInt();
+
+        query.prepare("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)");
+        query.bindValue(":book_id", bookId);
+        query.bindValue(":author_id", authorId);
+        if (query.exec()) {
+            error = false;
+        }
     }
+
+    // On error show the last one
+    if (error) {
+        ctx->stash()["error_msg"] = query.lastError().text();
+    }
+
+    // Assign the Book object to the stash for display and set template
+    ctx->stash({
+                   {"book", QVariant::fromValue(ctx->request()->params())},
+                   {"template", "books/create_done.html"}
+               });
+}
+```
+
 Test Out The Form
 
 Notice that the server startup log reflects the two new chained methods that we added:
 
-    [debug] Loaded Chained actions:
-    .-------------------------------------+--------------------------------------.
-    | Path Spec                           | Private                              |
-    +-------------------------------------+--------------------------------------+
-    | /books/form_create                  | /books/base (0)                      |
-    |                                     | => /books/form_create                |
-    | /books/form_create_do               | /books/base (0)                      |
-    |                                     | => /books/form_create_do             |
-    | /books/url_create/*/*/*             | /books/base (0)                      |
-    |                                     | => /books/url_create                 |
-    '-------------------------------------+--------------------------------------'
-Point your browser to http://localhost:3000/books/form_create and enter "TCP/IP Illustrated, Vol 3" for the title, a rating of 5, and an author ID of 4. You should then see the output of the same create_done.tt2 template seen in earlier examples. Finally, click "Return to list" to view the full list of books.
+Loaded Chained actions:
+.-------------------------+--------------------------.
+| Path Spec               | Private                  |
+.-------------------------+--------------------------.
+| /books/form_create      | /books/base (0)          |
+|                         | => /books/form_create    |
+| /books/form_create_do   | /books/base (0)          |
+|                         | => /books/form_create_do |
+| /books/url_create/*/*/* | /books/base (0)          |
+|                         | => /books/url_create     |
+.-------------------------+--------------------------.
+
+Point your browser to http://localhost:3000/books/form_create and enter "TCP/IP Illustrated, Vol 3" for the title, a rating of 5, and an author ID of 4. You should then see the output of the same create_done.html template seen in earlier examples. Finally, click "Return to list" to view the full list of books.
 
 Note: Having the user enter the primary key ID for the author is obviously crude; we will address this concern with a drop-down list and add validation to our forms in Chapter 9.
 
-A SIMPLE DELETE FEATURE ^
+### A SIMPLE DELETE FEATURE ###
 
 Turning our attention to the Delete portion of CRUD, this section illustrates some basic techniques that can be used to remove information from the database.
 
@@ -310,55 +342,33 @@ Include a Delete Link in the List
 
 Edit root/src/books/list.tt2 and update it to match the following (two sections have changed: 1) the additional '<th>Links</th>' table header, and 2) the five lines for the Delete link near the bottom):
 
-    [% # This is a TT comment. -%]
-    
-    [%- # Provide a title -%]
-    [% META title = 'Book List' -%]
-    
-    [% # Note That the '-' at the beginning or end of TT code  -%]
-    [% # "chomps" the whitespace/newline at that end of the    -%]
-    [% # output (use View Source in browser to see the effect) -%]
-    
-    [% # Some basic HTML with a loop to display books -%]
-    <table>
-    <tr><th>Title</th><th>Rating</th><th>Author(s)</th><th>Links</th></tr>
-    [% # Display each book in a table row %]
-    [% FOREACH book IN books -%]
-      <tr>
-        <td>[% book.title %]</td>
-        <td>[% book.rating %]</td>
-        <td>
-          [% # NOTE: See Chapter 4 for a better way to do this!                      -%]
-          [% # First initialize a TT variable to hold a list.  Then use a TT FOREACH -%]
-          [% # loop in 'side effect notation' to load just the last names of the     -%]
-          [% # authors into the list. Note that the 'push' TT vmethod doesn't return -%]
-          [% # a value, so nothing will be printed here.  But, if you have something -%]
-          [% # in TT that does return a value and you don't want it printed, you     -%]
-          [% # 1) assign it to a bogus value, or                                     -%]
-          [% # 2) use the CALL keyword to call it and discard the return value.      -%]
-          [% tt_authors = [ ];
-             tt_authors.push(author.last_name) FOREACH author = book.authors %]
-          [% # Now use a TT 'virtual method' to display the author count in parens   -%]
-          [% # Note the use of the TT filter "| html" to escape dangerous characters -%]
-          ([% tt_authors.size | html %])
-          [% # Use another TT vmethod to join & print the names & comma separators   -%]
-          [% tt_authors.join(', ') | html %]
-        </td>
-        <td>
-          [% # Add a link to delete a book %]
-          <a href="[%
-            c.uri_for(c.controller.action_for('delete'), [book.id]) %]">Delete</a>
-        </td>
-      </tr>
-    [% END -%]
-    </table>
+```html
+{% comment %}This is a Grantlee comment.{% endcomment %}
+
+{% comment %}Some basic HTML with a loop to display books{% endcomment %}
+<table>
+<tr><th>Title</th><th>Rating</th><th>Author(s)</th><th>Links</th></tr>
+{% comment %}Display each book in a table row{% endcomment %}
+{% for book in books %}
+  <tr>
+    <td>{{ book.title }}</td>
+    <td>{{ book.rating }}</td>
+    <td></td>
+    <td>
+      {% comment %} Add a link to delete a book {% endcomment %}
+      <a href="delete/{{ book.id }}">Delete</a>
+    </td>
+  </tr>
+{% endfor %}
+</table>
+```
+
 The additional code is obviously designed to add a new column to the right side of the table with a Delete "button" (for simplicity, links will be used instead of full HTML buttons; but, in practice, anything that modifies data should be handled with a form sending a POST request).
 
-Also notice that we are using a more advanced form of uri_for than we have seen before. Here we use $c->controller->action_for to automatically generate a URI appropriate for that action based on the method we want to link to while inserting the book.id value into the appropriate place. Now, if you ever change :PathPart('delete') in your controller method to something like :PathPart('kill'), then your links will automatically update without any changes to your .tt2 template file. As long as the name of your method does not change (here, "delete"), then your links will still be correct. There are a few shortcuts and options when using action_for():
+If you are referring to a method in the current controller, you can use Controller::actionFor("_method_name_").
+If you are referring to a method in a different controller, you need to include that controller's name as an argument to controller(), as in ctx->controller("_controller_name_")->actionFor("_method_name_").
 
-If you are referring to a method in the current controller, you can use $self->action_for('_method_name_').
-If you are referring to a method in a different controller, you need to include that controller's name as an argument to controller(), as in $c->controller('_controller_name_')->action_for('_method_name_').
-Note: In practice you should never use a GET request to delete a record -- always use POST for actions that will modify data. We are doing it here for illustrative and simplicity purposes only.
+**Note:** In practice you should never use a GET request to delete a record -- always use POST for actions that will modify data. We are doing it here for illustrative and simplicity purposes only.
 
 Add a Common Method to Retrieve a Book for the Chain
 
