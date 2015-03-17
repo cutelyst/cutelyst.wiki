@@ -356,7 +356,7 @@ Edit root/src/books/list.tt2 and update it to match the following (two sections 
     <td></td>
     <td>
       {% comment %} Add a link to delete a book {% endcomment %}
-      <a href="delete/{{ book.id }}">Delete</a>
+      <a href="/books/id/{{ book.id }}/delete">Delete</a>
     </td>
   </tr>
 {% endfor %}
@@ -424,32 +424,33 @@ public:
     void delete_obj(Context *ctx);
 };
 ```
-    =head2 delete
-    
-    Delete a book
-    
-    =cut
-    
-    sub delete :Chained('object') :PathPart('delete') :Args(0) {
-        my ($self, $c) = @_;
-    
-        # Use the book object saved by 'object' and delete it along
-        # with related 'book_author' entries
-        $c->stash->{object}->delete;
-    
-        # Set a status message to be displayed at the top of the view
-        $c->stash->{status_msg} = "Book deleted.";
-    
-        # Forward to the list action/method in this controller
-        $c->forward('list');
+
+```c++
+void Books::delete_obj(Context *ctx)
+{
+    QVariantHash book = ctx->stash()["object"].toHash();
+
+    // Delete the object on the database
+    QSqlQuery query;
+    query.prepare("DELETE CASCADE FROM book WHERE id = :id");
+    query.bindValue(":id", book.value("id"));
+    if (query.exec()) {
+        // Set a status message to be displayed at the top of the view
+        ctx->stash()["status_msg"] = "Book deleted.";
     }
+
+    // Forward to the list action/method in this controller
+    ctx->forward("list");
+}
+```
+
 This method first deletes the book object saved by the object method. However, it also removes the corresponding entry from the book_author table with a cascading delete.
 
 Then, rather than forwarding to a "delete done" page as we did with the earlier create example, it simply sets the status_msg to display a notification to the user as the normal list view is rendered.
 
 The delete action uses the context forward method to return the user to the book list. The detach method could have also been used. Whereas forward returns to the original action once it is completed, detach does not return. Other than that, the two are equivalent.
 
-Try the Delete Feature
+#### Try the Delete Feature ####
 
 Once you save the Books controller, the server should automatically restart. The delete method should now appear in the "Loaded Chained actions" section of the startup debug output:
 
@@ -470,410 +471,97 @@ Loaded Chained actions:
 .-------------------------+--------------------------.
 ```
 
-Then point your browser to http://localhost:3000/books/list and click the "Delete" link next to the first "TCPIP_Illustrated_Vol-2". A green "Book deleted" status message should display at the top of the page, along with a list of the eight remaining books. You will also see the cascading delete operation via the DBIC_TRACE output:
+Then point your browser to http://localhost:3000/books/list and click the "Delete" link next to the first "TCPIP_Illustrated_Vol-2". A green "Book deleted" status message should display at the top of the page, along with a list of the eight remaining books.
 
-    SELECT me.id, me.title, me.rating FROM book me WHERE ( ( me.id = ? ) ): '6'
-    DELETE FROM book WHERE ( id = ? ): '6'
-If you get the error file error - books/delete.tt2: not found then you probably forgot to uncomment the template line in sub list at the end of chapter 3.
-
-Fixing a Dangerous URL
+#### Fixing a Dangerous URL ####
 
 Note the URL in your browser once you have performed the deletion in the prior step -- it is still referencing the delete action:
 
     http://localhost:3000/books/id/6/delete
+
 What if the user were to press reload with this URL still active? In this case the redundant delete is harmless (although it does generate an exception screen, it doesn't perform any undesirable actions on the application or database), but in other cases this could clearly lead to trouble.
 
-We can improve the logic by converting to a redirect. Unlike $c->forward('list')) or $c->detach('list')) that perform a server-side alteration in the flow of processing, a redirect is a client-side mechanism that causes the browser to issue an entirely new request. As a result, the URL in the browser is updated to match the destination of the redirection URL.
+We can improve the logic by converting to a redirect. Unlike ctx->forward("list")) or ctx->detach("list")) that perform a server-side alteration in the flow of processing, a redirect is a client-side mechanism that causes the browser to issue an entirely new request. As a result, the URL in the browser is updated to match the destination of the redirection URL.
 
-To convert the forward used in the previous section to a redirect, open lib/MyApp/Controller/Books.pm and edit the existing sub delete method to match:
+To convert the forward used in the previous section to a redirect, open src/books.cpp and edit the existing delete_obj method to match:
 
-    =head2 delete
-    
-    Delete a book
-    
-    =cut
-    
-    sub delete :Chained('object') :PathPart('delete') :Args(0) {
-        my ($self, $c) = @_;
-    
-        # Use the book object saved by 'object' and delete it along
-        # with related 'book_author' entries
-        $c->stash->{object}->delete;
-    
-        # Set a status message to be displayed at the top of the view
-        $c->stash->{status_msg} = "Book deleted.";
-    
-        # Redirect the user back to the list page.  Note the use
-        # of $self->action_for as earlier in this section (BasicCRUD)
-        $c->response->redirect($c->uri_for($self->action_for('list')));
+```c++
+void Books::delete_obj(Context *ctx)
+{
+    QVariantHash book = ctx->stash()["object"].toHash();
+
+    // Delete the object on the database
+    QSqlQuery query;
+    query.prepare("DELETE FROM book WHERE id = :id");
+    query.bindValue(":id", book.value("id"));
+    if (query.exec()) {
+        // Set a status message to be displayed at the top of the view
+        ctx->stash()["status_msg"] = "Book deleted.";
+    } else {
+        // Set an error message to be displayed at the top of the view
+        ctx->stash()["error_msg"] = query.lastError().text();
     }
-Try the Delete and Redirect Logic
+
+    // Redirect the user back to the list page. Note the use
+    // of actionFor as earlier in this section (BasicCRUD)
+    ctx->response()->redirect(ctx->uriFor(actionFor("list")));
+}
+```
+
+#### Try the Delete and Redirect Logic ####
 
 Point your browser to http://localhost:3000/books/list (don't just hit "Refresh" in your browser since we left the URL in an invalid state in the previous section!) and delete the first copy of the remaining two "TCPIP_Illustrated_Vol-2" books. The URL in your browser should return to the http://localhost:3000/books/list URL, so that is an improvement, but notice that no green "Book deleted" status message is displayed. Because the stash is reset on every request (and a redirect involves a second request), the status_msg is cleared before it can be displayed.
 
-Using 'uri_for' to Pass Query Parameters
+#### Using 'uriFor' to Pass Query Parameters ####
 
-There are several ways to pass information across a redirect. One option is to use the flash technique that we will see in Chapter 5 of this tutorial; however, here we will pass the information via query parameters on the redirect itself. Open lib/MyApp/Controller/Books.pm and update the existing sub delete method to match the following:
+There are several ways to pass information across a redirect. One option is to use the flash technique that we will see in Chapter 5 of this tutorial; however, here we will pass the information via query parameters on the redirect itself. Open src/books.cpp and update the existing sub delete method to match the following:
 
-    =head2 delete
-    
-    Delete a book
-    
-    =cut
-    
-    sub delete :Chained('object') :PathPart('delete') :Args(0) {
-        my ($self, $c) = @_;
-    
-        # Use the book object saved by 'object' and delete it along
-        # with related 'book_author' entries
-        $c->stash->{object}->delete;
-    
-        # Redirect the user back to the list page with status msg as an arg
-        $c->response->redirect($c->uri_for($self->action_for('list'),
-            {status_msg => "Book deleted."}));
+```C++
+void Books::delete_obj(Context *ctx)
+{
+    QVariantHash book = ctx->stash()["object"].toHash();
+    QString statusMsg;
+
+    // Delete the object on the database
+    QSqlQuery query;
+    query.prepare("DELETE FROM book WHERE id = :id");
+    query.bindValue(":id", book.value("id"));
+    if (query.exec()) {
+        // Set a status message to be displayed at the top of the view
+        statusMsg = "Book deleted.";
+    } else {
+        // Set an error message to be displayed at the top of the view
+        statusMsg = query.lastError().text();
     }
-This modification simply leverages the ability of uri_for to include an arbitrary number of name/value pairs in a hash reference. Next, we need to update root/src/wrapper.tt2 to handle status_msg as a query parameter:
 
-    ...
-    <div id="content">
-        [%# Status and error messages %]
-        <span class="message">[%
-            status_msg || c.request.params.status_msg | html %]</span>
-        <span class="error">[% error_msg %]</span>
-        [%# This is where TT will stick all of your template's contents. -%]
-        [% content %]
-    </div><!-- end content -->
-    ...
-Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to the wrapper.tt2 was to add "|| c.request.params.status_msg" to the <span class="message"> line. Note that we definitely want the "| html" TT filter here since it would be easy for users to modify the message on the URL and possibly inject harmful code into the application if we left that off.
+    // Redirect the user back to the list page. Note the use
+    // of actionFor as earlier in this section (BasicCRUD)
+    ctx->response()->redirect(ctx->uriForNoArgs(actionFor("list"), {
+                                                    {"status_msg", statusMsg }
+                                                }));
+}
+```
 
-Try the Delete and Redirect With Query Param Logic
+This modification simply leverages the ability of uriForNoArgs to include an arbitrary number of name/value pairs in a hash. Next, we need to update root/src/wrapper.html to handle status_msg as a query parameter:
+
+```
+...
+<div id="content">
+    {% comment %} Status and error messages {% endcomment %}
+        <span class="message">{{ status_msg }}{{ ctx.request.params.status_msg|escape }}</span>
+        <span class="error">{{ error_msg }}</span>
+    {% comment %} This is where Grantlee will stick all of your template's contents.{% endcomment %}
+    {% include template %}
+</div><!-- end content -->
+...
+```
+
+Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to the wrapper.html was to add "{{ ctx.request.params.status_msg|escape }}" to the <span class="message"> line. Note that we definitely want the "|escape" Grantlee filter here since it would be easy for users to modify the message on the URL and possibly inject harmful code into the application if we left that off, by default Grantlee escapes all strings but if in future you decide to disable that this is in place.
+
+#### Try the Delete and Redirect With Query Param Logic ####
 
 Point your browser to http://localhost:3000/books/list (you should now be able to safely hit "refresh" in your browser). Then delete the remaining copy of "TCPIP_Illustrated_Vol-2". The green "Book deleted" status message should return. But notice that you can now hit the "Reload" button in your browser and it just redisplays the book list (and it correctly shows it without the "Book deleted" message on redisplay).
 
 NOTE: Be sure to check out Authentication where we use an improved technique that is better suited to your real world applications.
-
-EXPLORING THE POWER OF DBIC ^
-
-In this section we will explore some additional capabilities offered by DBIx::Class. Although these features have relatively little to do with Cutelyst per se, you will almost certainly want to take advantage of them in your applications.
-
-Add Datetime Columns to Our Existing Books Table
-
-Let's add two columns to our existing books table to track when each book was added and when each book is updated:
-
-    $ sqlite3 myapp.db
-    sqlite> ALTER TABLE book ADD created TIMESTAMP;
-    sqlite> ALTER TABLE book ADD updated TIMESTAMP;
-    sqlite> UPDATE book SET created = DATETIME('NOW'), updated = DATETIME('NOW');
-    sqlite> SELECT * FROM book;
-    1|CCSP SNRS Exam Certification Guide|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    2|TCP/IP Illustrated, Volume 1|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    3|Internetworking with TCP/IP Vol.1|4|2010-02-16 04:15:45|2010-02-16 04:15:45
-    4|Perl Cookbook|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    5|Designing with Web Standards|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    9|TCP/IP Illustrated, Vol 3|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    sqlite> .quit
-    $
-Here are the commands without the surrounding sqlite3 prompt and output in case you want to cut and paste them as a single block (but still start sqlite3 before you paste these in):
-
-    ALTER TABLE book ADD created TIMESTAMP;
-    ALTER TABLE book ADD updated TIMESTAMP;
-    UPDATE book SET created = DATETIME('NOW'), updated = DATETIME('NOW');
-    SELECT * FROM book;
-This will modify the books table to include the two new fields and populate those fields with the current time.
-
-Update DBIx::Class to Automatically Handle the Datetime Columns
-
-Next, we should re-run the DBIC helper to update the Result Classes with the new fields:
-
-    $ script/myapp_create.pl model DB DBIC::Schema MyApp::Schema \
-        create=static components=TimeStamp dbi:SQLite:myapp.db \
-        on_connect_do="PRAGMA foreign_keys = ON"
-     exists "/home/catalyst/dev/MyApp/script/../lib/MyApp/Model"
-     exists "/home/catalyst/dev/MyApp/script/../t"
-    Dumping manual schema for MyApp::Schema to directory /home/catalyst/dev/MyApp/script/../lib ...
-    Schema dump completed.
-     exists "/home/catalyst/dev/MyApp/script/../lib/MyApp/Model/DB.pm"
-Notice that we modified our use of the helper slightly: we told it to include the DBIx::Class::TimeStamp in the load_components line of the Result Classes.
-
-If you open lib/MyApp/Schema/Result/Book.pm in your editor you should see that the created and updated fields are now included in the call to add_columns(). However, also notice that the many_to_many relationships we manually added below the "# DO NOT MODIFY..." line were automatically preserved.
-
-While we lib/MyApp/Schema/Result/Book.pm open, let's update it with some additional information to have DBIC automatically handle the updating of these two fields for us. Insert the following code at the bottom of the file (it must be below the "# DO NOT MODIFY..." line and above the 1; on the last line):
-
-    #
-    # Enable automatic date handling
-    #
-    __PACKAGE__->add_columns(
-        "created",
-        { data_type => 'timestamp', set_on_create => 1 },
-        "updated",
-        { data_type => 'timestamp', set_on_create => 1, set_on_update => 1 },
-    );
-This will override the definition for these fields that Schema::Loader placed at the top of the file. The set_on_create and set_on_update options will cause DBIx::Class to automatically update the timestamps in these columns whenever a row is created or modified.
-
-Note that adding the lines above will cause the development server to automatically restart if you are running it with the "-r" option. In other words, the development server is smart enough to restart not only for code under the MyApp/Controller/, MyApp/Model/, and MyApp/View/ directories, but also under other directions such as our "external DBIC model" in MyApp/Schema/. However, also note that it's smart enough to not restart when you edit your .tt2 files under root/.
-
-Then enter the following URL into your web browser:
-
-    http://localhost:3000/books/url_create/TCPIP_Illustrated_Vol-2/5/4
-You should get the same "Book Created" screen we saw earlier. However, if you now use the sqlite3 command-line tool to dump the books table, you will see that the new book we added has an appropriate date and time entered for it (see the last line in the listing below):
-
-    $ sqlite3 myapp.db "select * from book"
-    1|CCSP SNRS Exam Certification Guide|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    2|TCP/IP Illustrated, Volume 1|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    3|Internetworking with TCP/IP Vol.1|4|2010-02-16 04:15:45|2010-02-16 04:15:45
-    4|Perl Cookbook|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    5|Designing with Web Standards|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    9|TCP/IP Illustrated, Vol 3|5|2010-02-16 04:15:45|2010-02-16 04:15:45
-    10|TCPIP_Illustrated_Vol-2|5|2010-02-16 04:18:42|2010-02-16 04:18:42
-Notice in the debug log that the SQL DBIC generated has changed to incorporate the datetime logic:
-
-    INSERT INTO book ( created, rating, title, updated ) VALUES ( ?, ?, ?, ? ): 
-    '2010-02-16 04:18:42', '5', 'TCPIP_Illustrated_Vol-2', '2010-02-16 04:18:42'
-    INSERT INTO book_author ( author_id, book_id ) VALUES ( ?, ? ): '4', '10'
-Create a ResultSet Class
-
-An often overlooked but extremely powerful features of DBIC is that it allows you to supply your own subclasses of DBIx::Class::ResultSet. This can be used to pull complex and unsightly "query code" out of your controllers and encapsulate it in a method of your ResultSet Class. These "canned queries" in your ResultSet Class can then be invoked via a single call, resulting in much cleaner and easier to read controller code (or View code, if that's where you want to call it).
-
-To illustrate the concept with a fairly simple example, let's create a method that returns books added in the last 10 minutes. Start by making a directory where DBIx::Class will look for our ResultSet Class:
-
-    $ mkdir lib/MyApp/Schema/ResultSet
-Then open lib/MyApp/Schema/ResultSet/Book.pm and enter the following:
-
-    package MyApp::Schema::ResultSet::Book;
-    
-    use strict;
-    use warnings;
-    use base 'DBIx::Class::ResultSet';
-    
-    =head2 created_after
-    
-    A predefined search for recently added books
-    
-    =cut
-    
-    sub created_after {
-        my ($self, $datetime) = @_;
-    
-        my $date_str = $self->result_source->schema->storage
-                              ->datetime_parser->format_datetime($datetime);
-    
-        return $self->search({
-            created => { '>' => $date_str }
-        });
-    }
-    
-    1;
-Then add the following method to the lib/MyApp/Controller/Books.pm:
-
-    =head2 list_recent
-    
-    List recently created books
-    
-    =cut
-    
-    sub list_recent :Chained('base') :PathPart('list_recent') :Args(1) {
-        my ($self, $c, $mins) = @_;
-    
-        # Retrieve all of the book records as book model objects and store in the
-        # stash where they can be accessed by the TT template, but only
-        # retrieve books created within the last $min number of minutes
-        $c->stash(books => [$c->model('DB::Book')
-                                ->created_after(DateTime->now->subtract(minutes => $mins))]);
-    
-        # Set the TT template to use.  You will almost always want to do this
-        # in your action methods (action methods respond to user input in
-        # your controllers).
-        $c->stash(template => 'books/list.tt2');
-    }
-Now try different values for the "minutes" argument (the final number value) using the URL http://localhost:3000/books/list_recent/_#_ in your browser. For example, this would list all books added in the last fifteen minutes:
-
-    http://localhost:3000/books/list_recent/15
-Depending on how recently you added books, you might want to try a higher or lower value for the minutes.
-
-Chaining ResultSets
-
-One of the most helpful and powerful features in DBIx::Class is that it allows you to "chain together" a series of queries (note that this has nothing to do with the "Chained Dispatch" for Cutelyst that we were discussing earlier). Because each ResultSet method returns another ResultSet, you can take an initial query and immediately feed that into a second query (and so on for as many queries you need). Note that no matter how many ResultSets you chain together, the database itself will not be hit until you use a method that attempts to access the data. And, because this technique carries over to the ResultSet Class feature we implemented in the previous section for our "canned search", we can combine the two capabilities. For example, let's add an action to our Books controller that lists books that are both recent and have "TCP" in the title. Open up lib/MyApp/Controller/Books.pm and add the following method:
-
-    =head2 list_recent_tcp
-    
-    List recently created books
-    
-    =cut
-    
-    sub list_recent_tcp :Chained('base') :PathPart('list_recent_tcp') :Args(1) {
-        my ($self, $c, $mins) = @_;
-    
-        # Retrieve all of the book records as book model objects and store in the
-        # stash where they can be accessed by the TT template, but only
-        # retrieve books created within the last $min number of minutes
-        # AND that have 'TCP' in the title
-        $c->stash(books => [
-                $c->model('DB::Book')
-                    ->created_after(DateTime->now->subtract(minutes => $mins))
-                    ->search({title => {'like', '%TCP%'}})
-            ]);
-    
-        # Set the TT template to use.  You will almost always want to do this
-        # in your action methods (action methods respond to user input in
-        # your controllers).
-        $c->stash(template => 'books/list.tt2');
-    }
-To try this out, enter the following URL into your browser:
-
-    http://localhost:3000/books/list_recent_tcp/100
-And you should get a list of books added in the last 100 minutes that contain the string "TCP" in the title. However, if you look at all books within the last 100 minutes, you should get a longer list (again, you might have to adjust the number of minutes depending on how recently you added books to your database):
-
-    http://localhost:3000/books/list_recent/100
-Take a look at the DBIC_TRACE output in the development server log for the first URL and you should see something similar to the following:
-
-    SELECT me.id, me.title, me.rating, me.created, me.updated FROM book me 
-    WHERE ( ( title LIKE ? AND created > ? ) ): '%TCP%', '2010-02-16 02:49:32'
-However, let's not pollute our controller code with this raw "TCP" query -- it would be cleaner to encapsulate that code in a method on our ResultSet Class. To do this, open lib/MyApp/Schema/ResultSet/Book.pm and add the following method:
-
-    =head2 title_like
-    
-    A predefined search for books with a 'LIKE' search in the string
-    
-    =cut
-    
-    sub title_like {
-        my ($self, $title_str) = @_;
-    
-        return $self->search({
-            title => { 'like' => "%$title_str%" }
-        });
-    }
-We defined the search string as $title_str to make the method more flexible. Now update the list_recent_tcp method in lib/MyApp/Controller/Books.pm to match the following (we have replaced the ->search line with the ->title_like line shown here -- the rest of the method should be the same):
-
-    =head2 list_recent_tcp
-    
-    List recently created books
-    
-    =cut
-    
-    sub list_recent_tcp :Chained('base') :PathPart('list_recent_tcp') :Args(1) {
-        my ($self, $c, $mins) = @_;
-    
-        # Retrieve all of the book records as book model objects and store in the
-        # stash where they can be accessed by the TT template, but only
-        # retrieve books created within the last $min number of minutes
-        # AND that have 'TCP' in the title
-        $c->stash(books => [
-                $c->model('DB::Book')
-                    ->created_after(DateTime->now->subtract(minutes => $mins))
-                    ->title_like('TCP')
-            ]);
-    
-        # Set the TT template to use.  You will almost always want to do this
-        # in your action methods (action methods respond to user input in
-        # your controllers).
-        $c->stash(template => 'books/list.tt2');
-    }
-Try out the list_recent_tcp and list_recent URLs as we did above. They should work just the same, but our code is obviously cleaner and more modular, while also being more flexible at the same time.
-
-Adding Methods to Result Classes
-
-In the previous two sections we saw a good example of how we could use DBIx::Class ResultSet Classes to clean up our code for an entire query (for example, our "canned searches" that filtered the entire query). We can do a similar improvement when working with individual rows as well. Whereas the ResultSet construct is used in DBIC to correspond to an entire query, the Result Class construct is used to represent a row. Therefore, we can add row-specific "helper methods" to our Result Classes stored in lib/MyApp/Schema/Result/. For example, open lib/MyApp/Schema/Result/Author.pm and add the following method (as always, it must be above the closing "1;"):
-
-    #
-    # Row-level helper methods
-    #
-    sub full_name {
-        my ($self) = @_;
-    
-        return $self->first_name . ' ' . $self->last_name;
-    }
-This will allow us to conveniently retrieve both the first and last name for an author in one shot. Now open root/src/books/list.tt2 and change the definition of tt_authors from this:
-
-    ...
-      [% tt_authors = [ ];
-         tt_authors.push(author.last_name) FOREACH author = book.authors %]
-    ...
-to:
-
-    ...
-      [% tt_authors = [ ];
-         tt_authors.push(author.full_name) FOREACH author = book.authors %]
-    ...
-(Only author.last_name was changed to author.full_name -- the rest of the file should remain the same.)
-
-Now go to the standard book list URL:
-
-    http://localhost:3000/books/list
-The "Author(s)" column will now contain both the first and last name. And, because the concatenation logic was encapsulated inside our Result Class, it keeps the code inside our TT template nice and clean (remember, we want the templates to be as close to pure HTML markup as possible). Obviously, this capability becomes even more useful as you use it to remove even more complicated row-specific logic from your templates!
-
-Moving Complicated View Code to the Model
-
-The previous section illustrated how we could use a Result Class method to print the full names of the authors without adding any extra code to our view, but it still left us with a fairly ugly mess (see root/src/books/list.tt2):
-
-    ...
-    <td>
-      [% # NOTE: See Chapter 4 for a better way to do this!                      -%]
-      [% # First initialize a TT variable to hold a list.  Then use a TT FOREACH -%]
-      [% # loop in 'side effect notation' to load just the last names of the     -%]
-      [% # authors into the list. Note that the 'push' TT vmethod does not print -%]
-      [% # a value, so nothing will be printed here.  But, if you have something -%]
-      [% # in TT that does return a method and you don't want it printed, you    -%]
-      [% # can: 1) assign it to a bogus value, or 2) use the CALL keyword to     -%]
-      [% # call it and discard the return value.                                 -%]
-      [% tt_authors = [ ];
-         tt_authors.push(author.full_name) FOREACH author = book.authors %]
-      [% # Now use a TT 'virtual method' to display the author count in parens   -%]
-      [% # Note the use of the TT filter "| html" to escape dangerous characters -%]
-      ([% tt_authors.size | html %])
-      [% # Use another TT vmethod to join & print the names & comma separators   -%]
-      [% tt_authors.join(', ') | html %]
-    </td>
-    ...
-Let's combine some of the techniques used earlier in this section to clean this up. First, let's add a method to our Book Result Class to return the number of authors for a book. Open lib/MyApp/Schema/Result/Book.pm and add the following method:
-
-    =head2 author_count
-    
-    Return the number of authors for the current book
-    
-    =cut
-    
-    sub author_count {
-        my ($self) = @_;
-    
-        # Use the 'many_to_many' relationship to fetch all of the authors for the current
-        # and the 'count' method in DBIx::Class::ResultSet to get a SQL COUNT
-        return $self->authors->count;
-    }
-Next, let's add a method to return a list of authors for a book to the same lib/MyApp/Schema/Result/Book.pm file:
-
-    =head2 author_list
-    
-    Return a comma-separated list of authors for the current book
-    
-    =cut
-    
-    sub author_list {
-        my ($self) = @_;
-    
-        # Loop through all authors for the current book, calling all the 'full_name' 
-        # Result Class method for each
-        my @names;
-        foreach my $author ($self->authors) {
-            push(@names, $author->full_name);
-        }
-    
-        return join(', ', @names);
-    }
-This method loops through each author, using the full_name Result Class method we added to lib/MyApp/Schema/Result/Author.pm in the prior section.
-
-Using these two methods, we can simplify our TT code. Open root/src/books/list.tt2 and update the "Author(s)" table cell to match the following:
-
-    ...
-    <td>
-      [% # Print count and author list using Result Class methods -%]
-      ([% book.author_count | html %]) [% book.author_list | html %]
-    </td>
-    ...
-Although most of the code we removed comprised comments, the overall effect is dramatic... because our view code is so simple, we don't need huge comments to clue people in to the gist of our code. The view code is now self-documenting and readable enough that you could probably get by with no comments at all. All of the "complex" work is being done in our Result Class methods (and, because we have broken the code into nice, modular chunks, the Result Class code is hardly something you would call complex).
-
-As we saw in this section, always strive to keep your view AND controller code as simple as possible by pulling code out into your model objects. Because DBIx::Class can be easily extended in so many ways, it's an excellent to way accomplish this objective. It will make your code cleaner, easier to write, less error-prone, and easier to debug and maintain.
-
-Before you conclude this section, hit Refresh in your browser... the output should be the same even though the backend code has been trimmed down.
 
 You can jump to the next chapter of the tutorial here: Authentication
