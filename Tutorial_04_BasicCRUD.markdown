@@ -370,40 +370,60 @@ If you are referring to a method in a different controller, you need to include 
 
 **Note:** In practice you should never use a GET request to delete a record -- always use POST for actions that will modify data. We are doing it here for illustrative and simplicity purposes only.
 
-Add a Common Method to Retrieve a Book for the Chain
+#### Add a Common Method to Retrieve a Book for the Chain ####
 
 As mentioned earlier, since we have a mixture of actions that operate on a single book ID and others that do not, we should not have base capture the book ID, find the corresponding book in the database and save it in the stash for later links in the chain. However, just because that logic does not belong in base doesn't mean that we can't create another location to centralize the book lookup code. In our case, we will create a method called object that will store the specific book in the stash. Chains that always operate on a single existing book can chain off this method, but methods such as url_create that don't operate on an existing book can chain directly off base.
 
-To add the object method, edit lib/MyApp/Controller/Books.pm and add the following code:
+To add the object method, edit src/books.h and add the following code:
 
-    =head2 object
-    
-    Fetch the specified book object based on the book ID and store
-    it in the stash
-    
-    =cut
-    
-    sub object :Chained('base') :PathPart('id') :CaptureArgs(1) {
-        # $id = primary key of book to delete
-        my ($self, $c, $id) = @_;
-    
-        # Find the book object and store it in the stash
-        $c->stash(object => $c->stash->{resultset}->find($id));
-    
-        # Make sure the lookup was successful.  You would probably
-        # want to do something like this in a real app:
-        #   $c->detach('/error_404') if !$c->stash->{object};
-        die "Book $id not found!" if !$c->stash->{object};
-    
-        # Print a message to the debug log
-        $c->log->debug("*** INSIDE OBJECT METHOD for obj id=$id ***");
+```c++
+class Books : public Controller
+{
+public:
+    ...
+    /**
+     * Fetch the specified book object based on the book ID and store
+     * it in the stash
+     */
+    C_ATTR(object, :Chained("base") :PathPart("id") :CaptureArgs(1))
+    void object(Context *ctx, const QString &id);
+};
+```
+```c++
+void Books::object(Context *ctx, const QString &id)
+{
+    // Find the object on the database
+    QSqlQuery query;
+    query.prepare("SELECT * FROM book WHERE id = :id");
+    query.bindValue(":id", id);
+    if (query.exec()) {
+        ctx->stash()["object"] = MyApp::sqlQueryToStash(&query, true);
+    } else {
+        // You would probably want to do something like this in a real app:
+        // ctx->detach("/error_404");
     }
-Now, any other method that chains off object will automatically have the appropriate book waiting for it in $c->stash->{object}.
+    qDebug() << "*** INSIDE OBJECT METHOD for obj id=" << id << " ***";
+}
+```
+Now, any other method that chains off object will automatically have the appropriate book waiting for it in ctx->stash()["object"].
 
-Add a Delete Action to the Controller
+#### Add a Delete Action to the Controller ####
 
-Open lib/MyApp/Controller/Books.pm in your editor and add the following method:
+Open src/books.h in your editor and add the following method:
 
+```c++
+class Books : public Controller
+{
+public:
+    ...
+    /**
+     * Fetch the specified book object based on the book ID and store
+     * it in the stash
+     */
+    C_ATTR(delete_obj, :Chained("object") :PathPart("delete") :Args(0))
+    void delete_obj(Context *ctx);
+};
+```
     =head2 delete
     
     Delete a book
@@ -433,20 +453,23 @@ Try the Delete Feature
 
 Once you save the Books controller, the server should automatically restart. The delete method should now appear in the "Loaded Chained actions" section of the startup debug output:
 
-    [debug] Loaded Chained actions:
-    .-------------------------------------+--------------------------------------.
-    | Path Spec                           | Private                              |
-    +-------------------------------------+--------------------------------------+
-    | /books/id/*/delete                  | /books/base (0)                      |
-    |                                     | -> /books/object (1)                 |
-    |                                     | => /books/delete                     |
-    | /books/form_create                  | /books/base (0)                      |
-    |                                     | => /books/form_create                |
-    | /books/form_create_do               | /books/base (0)                      |
-    |                                     | => /books/form_create_do             |
-    | /books/url_create/*/*/*             | /books/base (0)                      |
-    |                                     | => /books/url_create                 |
-    '-------------------------------------+--------------------------------------'
+```
+Loaded Chained actions:
+.-------------------------+--------------------------.
+| Path Spec               | Private                  |
+.-------------------------+--------------------------.
+| /books/id/*/delete      | /books/base (0)          |
+|                         | -> /books/object (1)     |
+|                         | => /books/delete_obj     |
+| /books/form_create      | /books/base (0)          |
+|                         | => /books/form_create    |
+| /books/form_create_do   | /books/base (0)          |
+|                         | => /books/form_create_do |
+| /books/url_create/*/*/* | /books/base (0)          |
+|                         | => /books/url_create     |
+.-------------------------+--------------------------.
+```
+
 Then point your browser to http://localhost:3000/books/list and click the "Delete" link next to the first "TCPIP_Illustrated_Vol-2". A green "Book deleted" status message should display at the top of the page, along with a list of the eight remaining books. You will also see the cascading delete operation via the DBIC_TRACE output:
 
     SELECT me.id, me.title, me.rating FROM book me WHERE ( ( me.id = ? ) ): '6'
