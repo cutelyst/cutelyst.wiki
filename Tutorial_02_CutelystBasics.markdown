@@ -1,43 +1,42 @@
-# Overview #
+### Overview
 1. [Introduction] (Tutorial_01_Intro)
 2. [Cutelyst Basics] (Tutorial_02_CutelystBasics)
 3. [More Cutelyst Basics] (Tutorial_03_MoreCutelystBasics)
 4. [Basic CRUD] (Tutorial_04_BasicCRUD)
+5. [Authentication] (Tutorial_05_Authentication)
 
-# DESCRIPTION #
+### DESCRIPTION
 
 In this chapter of the tutorial, we will create a very basic Cutelyst web application, demonstrating a number of powerful capabilities, such as:
 
-Developer Helper Command
+#### Developer Helper Command
 Cutelyst developer helper command that can be used to rapidly bootstrap the skeletal structure of an application.
 
-MVC
+**MVC**
 Model/View/Controller (MVC) provides an architecture that facilitates a clean "separation of control" between the different portions of your application. Given that many other documents cover this subject in detail, MVC will not be discussed in depth here. In short:
 
-Model
+**Model**
 The model usually represents a data store. In most applications, the model equates to the objects that are created from and saved to your SQL database. Currently Cutelyst doesn't have a clear definition to models, QAbstractItemModel might end up being used to fill this MVC gap.
 
-View
+**View**
 The view takes stash / model objects and renders them into something for the end user to look at. Normally this involves a template-generation tool that creates HTML for the user's web browser, but it could easily be code that generates other forms such as PDF documents, e-mails, spreadsheets, or even "behind the scenes" formats such as XML and JSON.
 
-Controller
+**Controller**
 As suggested by its name, the controller takes user requests and routes them to the necessary model and view.
 
-You can checkout the source code for this example from the cutelyst git repository as per the instructions in
 
->TODO
-
-## CREATE A CUTELYST PROJECT ##
+### CREATE A CUTELYST PROJECT
 
 Cutelyst provides a number of options in it's developer command that can be used to quickly flesh out the basic structure of your application.
 
 In this first chapter of the tutorial, use the Cutelyst cutelyst command to initialize the framework for an application called Hello:
-
-    $ cutelyst --create-app Hello
-    created "Hello"
-    created "Hello/src"
-    created "Hello/root"
-    ...
+```bash
+$ cutelyst --create-app Hello
+ created "Hello"
+ created "Hello/src"
+ created "Hello/root"
+ ...
+```
 
 The cutelyst helper command will display the names of the directories and files it creates:
 
@@ -90,7 +89,7 @@ Point your web browser to http://localhost:3000 (substituting a different hostna
     cutelyst.stats[debug] Request took: 0.047638s
 Note: Press Ctrl-C to break out of the development server if necessary.
 
-## HELLO WORLD ##
+### HELLO WORLD
 
 The Simplest Way
 
@@ -159,7 +158,7 @@ The development server noticed the change in build/src/libHello.so and automatic
 
 Go to http://localhost:3000/hello to see "Hello, World!". Also notice that the newly defined 'hello' action is listed under "Loaded Private actions" in the development server debug output.
 
-## Hello, World! Using a View and a Template ##
+### Hello, World! Using a View and a Template
 
 In the Cutelyst world a "View" itself is not a page of XHTML or a template designed to present a page to a browser. Rather, it is the module that determines the type of view -- HTML, PDF, XML, etc. For the thing that generates the content of that view (such as a Grantlee template file), the actual templates go under the "root" directory.
 
@@ -189,7 +188,7 @@ Create a root/hello.html template file (put it in the root under the Hello direc
 ```
 {{ and }} are markers for the Grantlee parts of the template. Inside you can access Cutelyst variables and classes, and use Grantlee directives. In this case, we're using a special Cutelyst variable that defines the name of the template file (hello.html). The rest of the template is normal HTML.
 
-Change the hello method in lib/Hello/Controller/Root.pm to the following:
+Change the hello method in src/root.h to the following:
 ```c++
 C_ATTR(hello, :Global)
 void hello(Context *c) {
@@ -201,7 +200,7 @@ This time, instead of doing c->response()->body(), you are setting the value of 
 
 After saving the file and issuing make, the development server should automatically restart (again, the tutorial is written to assume that you are using the "-r" option -- manually restart it if you aren't), and look at http://localhost:3000/hello in your web browser again. You should see the template that you just created.
 
-## CREATE A SIMPLE CONTROLLER AND AN ACTION ##
+### CREATE A SIMPLE CONTROLLER AND AN ACTION
 
 Create a controller named "Site" by executing the cutelyst command:
 
