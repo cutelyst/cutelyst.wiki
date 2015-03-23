@@ -524,7 +524,7 @@ Point your browser to http://localhost:3000/books/list (don't just hit "Refresh"
 
 There are several ways to pass information across a redirect. One option is to use the flash technique that we will see in Chapter 5 of this tutorial; however, here we will pass the information via query parameters on the redirect itself. Open src/books.cpp and update the existing sub delete method to match the following:
 
-```C++
+```c++
 void Books::delete_obj(Context *c)
 {
     QVariantHash book = c->stash()["object"].toHash();
