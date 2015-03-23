@@ -22,12 +22,12 @@ public:
      * Create a book with the supplied title, rating, and author
      */
     C_ATTR(url_create, :Local)
-    void url_create(Context *ctx, const QString &title, const QString &rating, const QString &authorId);
+    void url_create(Context *c, const QString &title, const QString &rating, const QString &authorId);
 ```
 
 And in src/books.cpp:
 ```c++
-void Books::url_create(Context *ctx, const QString &title, const QString &rating, const QString &authorId)
+void Books::url_create(Context *c, const QString &title, const QString &rating, const QString &authorId)
 {
     // In addition to context, get the title, rating, &
     // author_id args from the URL. Note that Cutelyst automatically
@@ -54,7 +54,7 @@ void Books::url_create(Context *ctx, const QString &title, const QString &rating
 
     // On error show the last one
     if (error) {
-        ctx->stash()["error_msg"] = query.lastError().text();
+        c->stash()["error_msg"] = query.lastError().text();
     }
 
     QVariantHash book;
@@ -62,13 +62,13 @@ void Books::url_create(Context *ctx, const QString &title, const QString &rating
     book["rating"] = rating;
 
     // Assign the Book object to the stash for display and set template
-    ctx->stash({
+    c->stash({
                    {"book", book},
                    {"template", "books/create_done.html"}
                });
 
     // Disable caching for this page
-    ctx->response()->headers().setHeader("Cache-Control", "no-cache");
+    c->response()->headers().setHeader("Cache-Control", "no-cache");
 }
 ```
 
@@ -182,12 +182,12 @@ public:
      * Can place common logic to start chained dispatch here
      */
     C_ATTR(base, :Chained("/") :PathPart("books") :CaptureArgs(0))
-    void base(Context *ctx);
+    void base(Context *c);
 }
 ```
 And on src/books.cpp:
 ```c++
-void Books::base(Context *ctx)
+void Books::base(Context *c)
 {
     // Print a message to the debug log
     qDebug("*** INSIDE BASE METHOD ***");
@@ -236,15 +236,15 @@ public:
      * Display form to collect information for book to create
      */
     C_ATTR(form_create, :Chained("base") :PathPart("form_create") :Args(0))
-    void form_create(Context *ctx);
+    void form_create(Context *c);
 };
 ```
     
 ```C++
-void Books::form_create(Context *ctx)
+void Books::form_create(Context *c)
 {
     // Set the Grantlee Template to use
-    ctx->stash({
+    c->stash({
                    {"template", "books/form_create.html"}
                });
 }
@@ -279,17 +279,17 @@ public:
      * Take information from form and add to database
      */
     C_ATTR(form_create_do, :Chained("base") :PathPart("form_create_do") :Args(0))
-    void form_create_do(Context *ctx);
+    void form_create_do(Context *c);
 };
 ```
     
 ```c++
-void Books::form_create_do(Context *ctx)
+void Books::form_create_do(Context *c)
 {
     // Retrieve the values from the form
-    QString title = ctx->request()->param("title", "N/A");
-    QString rating = ctx->request()->param("rating", "N/A");
-    QString authorId = ctx->request()->param("author_id", "1");
+    QString title = c->request()->param("title", "N/A");
+    QString rating = c->request()->param("rating", "N/A");
+    QString authorId = c->request()->param("author_id", "1");
 
     // Insert the book into it's table
     QSqlQuery query;
@@ -311,12 +311,12 @@ void Books::form_create_do(Context *ctx)
 
     // On error show the last one
     if (error) {
-        ctx->stash()["error_msg"] = query.lastError().text();
+        c->stash()["error_msg"] = query.lastError().text();
     }
 
     // Assign the Book object to the stash for display and set template
-    ctx->stash({
-                   {"book", QVariant::fromValue(ctx->request()->params())},
+    c->stash({
+                   {"book", QVariant::fromValue(c->request()->params())},
                    {"template", "books/create_done.html"}
                });
 }
@@ -374,7 +374,7 @@ Edit root/src/books/list.tt2 and update it to match the following (two sections 
 The additional code is obviously designed to add a new column to the right side of the table with a Delete "button" (for simplicity, links will be used instead of full HTML buttons; but, in practice, anything that modifies data should be handled with a form sending a POST request).
 
 If you are referring to a method in the current controller, you can use Controller::actionFor("_method_name_").
-If you are referring to a method in a different controller, you need to include that controller's name as an argument to controller(), as in ctx->controller("_controller_name_")->actionFor("_method_name_").
+If you are referring to a method in a different controller, you need to include that controller's name as an argument to controller(), as in c->controller("_controller_name_")->actionFor("_method_name_").
 
 **Note:** In practice you should never use a GET request to delete a record -- always use POST for actions that will modify data. We are doing it here for illustrative and simplicity purposes only.
 
@@ -394,26 +394,26 @@ public:
      * it in the stash
      */
     C_ATTR(object, :Chained("base") :PathPart("id") :CaptureArgs(1))
-    void object(Context *ctx, const QString &id);
+    void object(Context *c, const QString &id);
 };
 ```
 ```c++
-void Books::object(Context *ctx, const QString &id)
+void Books::object(Context *c, const QString &id)
 {
     // Find the object on the database
     QSqlQuery query;
     query.prepare("SELECT * FROM book WHERE id = :id");
     query.bindValue(":id", id);
     if (query.exec()) {
-        ctx->stash()["object"] = MyApp::sqlQueryToStash(&query, true);
+        c->stash()["object"] = MyApp::sqlQueryToStash(&query, true);
     } else {
         // You would probably want to do something like this in a real app:
-        // ctx->detach("/error_404");
+        // c->detach("/error_404");
     }
     qDebug() << "*** INSIDE OBJECT METHOD for obj id=" << id << " ***";
 }
 ```
-Now, any other method that chains off object will automatically have the appropriate book waiting for it in ctx->stash()["object"].
+Now, any other method that chains off object will automatically have the appropriate book waiting for it in c->stash()["object"].
 
 #### Add a Delete Action to the Controller ####
 
@@ -429,14 +429,14 @@ public:
      * it in the stash
      */
     C_ATTR(delete_obj, :Chained("object") :PathPart("delete") :Args(0))
-    void delete_obj(Context *ctx);
+    void delete_obj(Context *c);
 };
 ```
 
 ```c++
-void Books::delete_obj(Context *ctx)
+void Books::delete_obj(Context *c)
 {
-    QVariantHash book = ctx->stash()["object"].toHash();
+    QVariantHash book = c->stash()["object"].toHash();
 
     // Delete the object on the database
     QSqlQuery query;
@@ -444,11 +444,11 @@ void Books::delete_obj(Context *ctx)
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
-        ctx->stash()["status_msg"] = "Book deleted.";
+        c->stash()["status_msg"] = "Book deleted.";
     }
 
     // Forward to the list action/method in this controller
-    ctx->forward("list");
+    c->forward("list");
 }
 ```
 
@@ -489,14 +489,14 @@ Note the URL in your browser once you have performed the deletion in the prior s
 
 What if the user were to press reload with this URL still active? In this case the redundant delete is harmless (although it does generate an exception screen, it doesn't perform any undesirable actions on the application or database), but in other cases this could clearly lead to trouble.
 
-We can improve the logic by converting to a redirect. Unlike ctx->forward("list")) or ctx->detach("list")) that perform a server-side alteration in the flow of processing, a redirect is a client-side mechanism that causes the browser to issue an entirely new request. As a result, the URL in the browser is updated to match the destination of the redirection URL.
+We can improve the logic by converting to a redirect. Unlike c->forward("list")) or c->detach("list")) that perform a server-side alteration in the flow of processing, a redirect is a client-side mechanism that causes the browser to issue an entirely new request. As a result, the URL in the browser is updated to match the destination of the redirection URL.
 
 To convert the forward used in the previous section to a redirect, open src/books.cpp and edit the existing delete_obj method to match:
 
 ```c++
-void Books::delete_obj(Context *ctx)
+void Books::delete_obj(Context *c)
 {
-    QVariantHash book = ctx->stash()["object"].toHash();
+    QVariantHash book = c->stash()["object"].toHash();
 
     // Delete the object on the database
     QSqlQuery query;
@@ -504,15 +504,15 @@ void Books::delete_obj(Context *ctx)
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
-        ctx->stash()["status_msg"] = "Book deleted.";
+        c->stash()["status_msg"] = "Book deleted.";
     } else {
         // Set an error message to be displayed at the top of the view
-        ctx->stash()["error_msg"] = query.lastError().text();
+        c->stash()["error_msg"] = query.lastError().text();
     }
 
     // Redirect the user back to the list page. Note the use
     // of actionFor as earlier in this section (BasicCRUD)
-    ctx->response()->redirect(ctx->uriFor(actionFor("list")));
+    c->response()->redirect(c->uriFor(actionFor("list")));
 }
 ```
 
@@ -525,9 +525,9 @@ Point your browser to http://localhost:3000/books/list (don't just hit "Refresh"
 There are several ways to pass information across a redirect. One option is to use the flash technique that we will see in Chapter 5 of this tutorial; however, here we will pass the information via query parameters on the redirect itself. Open src/books.cpp and update the existing sub delete method to match the following:
 
 ```C++
-void Books::delete_obj(Context *ctx)
+void Books::delete_obj(Context *c)
 {
-    QVariantHash book = ctx->stash()["object"].toHash();
+    QVariantHash book = c->stash()["object"].toHash();
     QString statusMsg;
 
     // Delete the object on the database
@@ -544,7 +544,7 @@ void Books::delete_obj(Context *ctx)
 
     // Redirect the user back to the list page. Note the use
     // of actionFor as earlier in this section (BasicCRUD)
-    ctx->response()->redirect(ctx->uriForNoArgs(actionFor("list"), {
+    c->response()->redirect(c->uriForNoArgs(actionFor("list"), {
                                                     {"status_msg", statusMsg }
                                                 }));
 }
@@ -556,7 +556,7 @@ This modification simply leverages the ability of uriForNoArgs to include an arb
 ...
 <div id="content">
     {% comment %} Status and error messages {% endcomment %}
-        <span class="message">{{ status_msg }}{{ ctx.request.params.status_msg|escape }}</span>
+        <span class="message">{{ status_msg }}{{ c.request.params.status_msg|escape }}</span>
         <span class="error">{{ error_msg }}</span>
     {% comment %} This is where Grantlee will stick all of your template's contents.{% endcomment %}
     {% include template %}
@@ -564,7 +564,7 @@ This modification simply leverages the ability of uriForNoArgs to include an arb
 ...
 ```
 
-Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to the wrapper.html was to add "{{ ctx.request.params.status_msg|escape }}" to the <span class="message"> line. Note that we definitely want the "|escape" Grantlee filter here since it would be easy for users to modify the message on the URL and possibly inject harmful code into the application if we left that off, by default Grantlee escapes all strings but if in future you decide to disable that this is in place.
+Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to the wrapper.html was to add "{{ c.request.params.status_msg|escape }}" to the <span class="message"> line. Note that we definitely want the "|escape" Grantlee filter here since it would be easy for users to modify the message on the URL and possibly inject harmful code into the application if we left that off, by default Grantlee escapes all strings but if in future you decide to disable that this is in place.
 
 #### Try the Delete and Redirect With Query Param Logic ####
 
