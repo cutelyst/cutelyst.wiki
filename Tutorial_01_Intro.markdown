@@ -1,15 +1,15 @@
-### Overview ###
+### OVERVIEW
 1. [Introduction] (Tutorial_01_Intro)
 2. [Cutelyst Basics] (Tutorial_02_CutelystBasics)
 3. [More Cutelyst Basics] (Tutorial_03_MoreCutelystBasics)
 4. [Basic CRUD] (Tutorial_04_BasicCRUD)
 5. [Authentication] (Tutorial_05_Authentication)
 
-### INTRODUCTION ###
+### INTRODUCTION
 
 This tutorial is an adaptation of the great Catalyst Tutorial to match what we currently have in Cutelyst.
 
-### DESCRIPTION ###
+### DESCRIPTION
 
 This tutorial provides a multi-part introduction to the Cutelyst Web Framework. It seeks to provide a rapid overview of many of its most commonly used features. The focus is on the real-world best practices required in the construction of nearly all Cutelyst applications.
 
@@ -19,7 +19,7 @@ These reference implementations are provided so that when you follow the tutoria
 
 NOTE: You can use any Qt and uWSGI on a supported OS and environment to run Cutelyst. It should make little or no difference to Cutelyst's operation, but this tutorial has been written using the Debian-based Tanglu OS.
 
-#### Subjects covered by the tutorial include: ####
+#### Subjects covered by the tutorial include:
 
 A simple application that lists and adds books.
 How to write CRUD (Create, Read, Update, and Delete) operations in Cutelyst.
@@ -34,7 +34,7 @@ This tutorial makes the learning process its main priority. For example, the lev
 
 Furthermore, this tutorial tries to minimize the number of controllers, templates, and database tables. Although this does result in things being a bit contrived at times, the concepts should be applicable to more complex environments.
 
-### VERSIONS AND CONVENTIONS USED IN THIS TUTORIAL ###
+### VERSIONS AND CONVENTIONS USED IN THIS TUTORIAL
 
 This tutorial was built using the following resources. Please note that you may need to make adjustments for different environments and versions:
 
@@ -45,7 +45,7 @@ This tutorial was built using the following resources. Please note that you may 
 * uWSGI v2.0.1
 * SQLite 3
 
-### DATABASES ###
+### DATABASES
 
 This tutorial will primarily focus on SQLite because of its simplicity of installation and use; however, modifications in the script required to support MySQL and PostgreSQL will be presented in the Appendix.
 
