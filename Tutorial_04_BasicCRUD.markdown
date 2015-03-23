@@ -1,14 +1,15 @@
-# Overview #
+### Overview
 1. [Introduction] (Tutorial_01_Intro)
 2. [Cutelyst Basics] (Tutorial_02_CutelystBasics)
 3. [More Cutelyst Basics] (Tutorial_03_MoreCutelystBasics)
 4. [Basic CRUD] (Tutorial_04_BasicCRUD)
+5. [Authentication] (Tutorial_05_Authentication)
 
-# Introduction #
+### INTRODUCTION
 
 This chapter of the tutorial builds on the fairly primitive application created in Chapter 3 to add basic support for Create, Read, Update, and Delete (CRUD) of Book objects. Note that the 'list' function in Chapter 3 already implements the Read portion of CRUD (although Read normally refers to reading a single object; you could implement full Read functionality using the techniques introduced below). This section will focus on the Create and Delete aspects of CRUD. More advanced capabilities, including full Update functionality, will be addressed in Chapter 9.
 
-## FORMLESS SUBMISSION ##
+### FORMLESS SUBMISSION
 
 Our initial attempt at object creation will utilize the "URL arguments" feature of Cutelyst (we will employ the more common form-based submission in the sections that follow).
 
@@ -101,7 +102,7 @@ Your browser should display "Added book 'TCPIP_Illustrated_Vol-2' by 'Stevens' w
 
 If you then click the "Return to list" link, you should find that there are now six books shown (if necessary, Shift+Reload or Ctrl+Reload your browser at the /books/list page).
 
-## CONVERT TO A CHAINED ACTION ##
+### CONVERT TO A CHAINED ACTION
 
 Although the example above uses the same Local action type for the method that we saw in the previous chapter of the tutorial, there is an alternate approach that allows us to be more specific while also paving the way for more advanced capabilities. Change the method declaration for url_create in src/books.h you entered above to match the following:
 
@@ -129,7 +130,7 @@ In our url_create method above, we have combined all three parts into a single m
 
 As we will see shortly, a chain can consist of as many "links" as you wish, with each part capturing some arguments and doing some work along the way. We will continue to use the Chained action type in this chapter of the tutorial and explore slightly more advanced capabilities with the base method and delete feature below. But Chained dispatch is capable of far more.
 
-### Try the Chained Action ###
+#### Try the Chained Action
 
 If you look back at the development server startup logs from your initial version of the url_create method (the one using the :Local attribute), you will notice that it produced output similar to the following:
 ```
@@ -171,7 +172,7 @@ As with our non-chained version of url_create, use your browser to enter the fol
 
 You should see the same "Added book 'TCPIP_Illustrated_Vol-2' by 'Stevens' with a rating of 5.". Click the "Return to list" link, and you should find that there are now seven books shown (two copies of TCPIP_Illustrated_Vol-2).
 
-### Refactor to Use a 'base' Method to Start the Chains ###
+#### Refactor to Use a 'base' Method to Start the Chains
 
 Let's make a quick update to our initial Chained action to show a little more of the power of chaining. First, open src/books.h in your editor and add the following method:
 ```c++
@@ -220,11 +221,11 @@ Once again, enter the following URL into your browser:
 
 The same "Added book 'TCPIP_Illustrated_Vol-2' by 'Stevens' with a rating of 5." message and a dump of the new book object should appear. Also notice the extra "INSIDE BASE METHOD" debug message in the development server output from the base method. Click the "Return to list" link, and you should find that there are now eight books shown. (You may have a larger number of books if you repeated any of the "create" actions more than once. Don't worry about it as long as the number of books is appropriate for the number of times you added new books... there should be the original five books added via myapp01.sql plus one additional book for each time you ran one of the url_create variations above.)
 
-### MANUALLY BUILDING A CREATE FORM ###
+### MANUALLY BUILDING A CREATE FORM
 
 Although the url_create action in the previous step does begin to reveal the power and flexibility of Cutelyst, it's obviously not a very realistic example of how users should be expected to enter data. This section begins to address that concern (but just barely, see Chapter 9 for better options for handling web-based forms).
 
-Add Method to Display The Form
+#### Add Method to Display The Form
 
 Edit src/books.h and add the following method:
 ```c++
@@ -251,7 +252,7 @@ void Books::form_create(Context *c)
 ```
 This action simply invokes a view containing a form to create a book.
 
-Add a Template for the Form
+#### Add a Template for the Form
 
 Open root/src/books/form_create.html in your editor and enter:
 ```html
@@ -266,7 +267,7 @@ Open root/src/books/form_create.html in your editor and enter:
 ```
 Note that we have specified the target of the form data as form_create_do, the method created in the section that follows.
 
-Add a Method to Process Form Values and Update Database
+#### Add a Method to Process Form Values and Update Database
 
 Edit src/books.h and add the following method to save the form information to the database:
 
@@ -322,7 +323,7 @@ void Books::form_create_do(Context *c)
 }
 ```
 
-Test Out The Form
+#### Test Out The Form
 
 Notice that the server startup log reflects the two new chained methods that we added:
 
@@ -342,11 +343,11 @@ Point your browser to http://localhost:3000/books/form_create and enter "TCP/IP 
 
 Note: Having the user enter the primary key ID for the author is obviously crude; we will address this concern with a drop-down list and add validation to our forms in Chapter 9.
 
-### A SIMPLE DELETE FEATURE ###
+### A SIMPLE DELETE FEATURE
 
 Turning our attention to the Delete portion of CRUD, this section illustrates some basic techniques that can be used to remove information from the database.
 
-Include a Delete Link in the List
+#### Include a Delete Link in the List
 
 Edit root/src/books/list.tt2 and update it to match the following (two sections have changed: 1) the additional '<th>Links</th>' table header, and 2) the five lines for the Delete link near the bottom):
 
@@ -378,7 +379,7 @@ If you are referring to a method in a different controller, you need to include 
 
 **Note:** In practice you should never use a GET request to delete a record -- always use POST for actions that will modify data. We are doing it here for illustrative and simplicity purposes only.
 
-#### Add a Common Method to Retrieve a Book for the Chain ####
+#### Add a Common Method to Retrieve a Book for the Chain
 
 As mentioned earlier, since we have a mixture of actions that operate on a single book ID and others that do not, we should not have base capture the book ID, find the corresponding book in the database and save it in the stash for later links in the chain. However, just because that logic does not belong in base doesn't mean that we can't create another location to centralize the book lookup code. In our case, we will create a method called object that will store the specific book in the stash. Chains that always operate on a single existing book can chain off this method, but methods such as url_create that don't operate on an existing book can chain directly off base.
 
@@ -415,7 +416,7 @@ void Books::object(Context *c, const QString &id)
 ```
 Now, any other method that chains off object will automatically have the appropriate book waiting for it in c->stash()["object"].
 
-#### Add a Delete Action to the Controller ####
+#### Add a Delete Action to the Controller
 
 Open src/books.h in your editor and add the following method:
 
@@ -458,7 +459,7 @@ Then, rather than forwarding to a "delete done" page as we did with the earlier 
 
 The delete action uses the context forward method to return the user to the book list. The detach method could have also been used. Whereas forward returns to the original action once it is completed, detach does not return. Other than that, the two are equivalent.
 
-#### Try the Delete Feature ####
+#### Try the Delete Feature
 
 Once you save the Books controller, the server should automatically restart. The delete method should now appear in the "Loaded Chained actions" section of the startup debug output:
 
@@ -481,7 +482,7 @@ Loaded Chained actions:
 
 Then point your browser to http://localhost:3000/books/list and click the "Delete" link next to the first "TCPIP_Illustrated_Vol-2". A green "Book deleted" status message should display at the top of the page, along with a list of the eight remaining books.
 
-#### Fixing a Dangerous URL ####
+#### Fixing a Dangerous URL
 
 Note the URL in your browser once you have performed the deletion in the prior step -- it is still referencing the delete action:
 
@@ -516,11 +517,11 @@ void Books::delete_obj(Context *c)
 }
 ```
 
-#### Try the Delete and Redirect Logic ####
+#### Try the Delete and Redirect Logic
 
 Point your browser to http://localhost:3000/books/list (don't just hit "Refresh" in your browser since we left the URL in an invalid state in the previous section!) and delete the first copy of the remaining two "TCPIP_Illustrated_Vol-2" books. The URL in your browser should return to the http://localhost:3000/books/list URL, so that is an improvement, but notice that no green "Book deleted" status message is displayed. Because the stash is reset on every request (and a redirect involves a second request), the status_msg is cleared before it can be displayed.
 
-#### Using 'uriFor' to Pass Query Parameters ####
+#### Using 'uriFor' to Pass Query Parameters
 
 There are several ways to pass information across a redirect. One option is to use the flash technique that we will see in Chapter 5 of this tutorial; however, here we will pass the information via query parameters on the redirect itself. Open src/books.cpp and update the existing sub delete method to match the following:
 
@@ -566,10 +567,10 @@ This modification simply leverages the ability of uriForNoArgs to include an arb
 
 Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to the wrapper.html was to add "{{ c.request.params.status_msg|escape }}" to the <span class="message"> line. Note that we definitely want the "|escape" Grantlee filter here since it would be easy for users to modify the message on the URL and possibly inject harmful code into the application if we left that off, by default Grantlee escapes all strings but if in future you decide to disable that this is in place.
 
-#### Try the Delete and Redirect With Query Param Logic ####
+#### Try the Delete and Redirect With Query Param Logic
 
 Point your browser to http://localhost:3000/books/list (you should now be able to safely hit "refresh" in your browser). Then delete the remaining copy of "TCPIP_Illustrated_Vol-2". The green "Book deleted" status message should return. But notice that you can now hit the "Reload" button in your browser and it just redisplays the book list (and it correctly shows it without the "Book deleted" message on redisplay).
 
 NOTE: Be sure to check out Authentication where we use an improved technique that is better suited to your real world applications.
 
-You can jump to the next chapter of the tutorial here: Authentication
+You can jump to the next chapter of the tutorial here: [Authentication] (Tutorial_05_Authentication)
