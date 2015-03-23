@@ -102,22 +102,22 @@ class Root : public Controller
     ...
     // Root.h
     C_ATTR(index, :Path :Args(0))
-    void index(Context *ctx);
+    void index(Context *c);
     ...
 };
 ```
 ```c++
 // Root.cpp
-void Root::index(Context *ctx)
+void Root::index(Context *c)
 {
-    ctx->response()->body() = ctx->welcomeMessage();
+    c->response()->body() = c->welcomeMessage();
 }
 ```
 Later on you'll want to change that to something more reasonable, such as a "404" message or a redirect, but for now just leave it alone.
 
-The "ctx" here refers to the Cutelyst context, which is used to access the Cutelyst application. In addition to many other things, the Cutelyst context provides access to "response" and "request" objects. (See Cutelyst::Context, Cutelyst::Response, and Cutelyst::Request)
+The "c" here refers to the Cutelyst context, which is used to access the Cutelyst application. In addition to many other things, the Cutelyst context provides access to "response" and "request" objects. (See Cutelyst::Context, Cutelyst::Response, and Cutelyst::Request)
 
-ctx->response()->body() sets the HTTP response (see Cutelyst::Response), while ctx->welcomeMessage() is a special method that returns the welcome message that you saw in your browser.
+c->response()->body() sets the HTTP response (see Cutelyst::Response), while c->welcomeMessage() is a special method that returns the welcome message that you saw in your browser.
 
 The ":Path :Args(0)" in the C_ATTR macro are attributes which determine which URLs will be dispatched to this method.
 
@@ -132,8 +132,8 @@ class Root : public Controller
 {
     ...
     C_ATTR(hello, :Global)
-    void hello(Context *ctx) {
-        ctx->response()->body() = "Hello, World!";
+    void hello(Context *c) {
+        c->response()->body() = "Hello, World!";
     }
     ...
 };
@@ -192,12 +192,12 @@ Create a root/hello.html template file (put it in the root under the Hello direc
 Change the hello method in lib/Hello/Controller/Root.pm to the following:
 ```c++
 C_ATTR(hello, :Global)
-void hello(Context *ctx) {
-    ctx->stash()["template"] = "hello.html";
+void hello(Context *c) {
+    c->stash()["template"] = "hello.html";
 }
 ```
 
-This time, instead of doing ctx->response()->body(), you are setting the value of the "template" hash key in the Cutelyst "stash", an area for putting information to share with other parts of your application. The "template" key determines which template will be displayed at the end of the request cycle. Cutelyst controllers have a default "End" action for all methods which causes the first (or default) view to be rendered (unless there's a ctx->response()->body() statement). So your template will be magically displayed at the end of your method.
+This time, instead of doing c->response()->body(), you are setting the value of the "template" hash key in the Cutelyst "stash", an area for putting information to share with other parts of your application. The "template" key determines which template will be displayed at the end of the request cycle. Cutelyst controllers have a default "End" action for all methods which causes the first (or default) view to be rendered (unless there's a c->response()->body() statement). So your template will be magically displayed at the end of your method.
 
 After saving the file and issuing make, the development server should automatically restart (again, the tutorial is written to assume that you are using the "-r" option -- manually restart it if you aren't), and look at http://localhost:3000/hello in your web browser again. You should see the template that you just created.
 
@@ -226,9 +226,9 @@ In src/site.h, add the following method:
 
 ```c++
     C_ATTR(test, :Local)
-    void test(Context *ctx) {
-        ctx->stash()["username"] = "John";
-        ctx->stash()["template"] = "site/test.html";
+    void test(Context *c) {
+        c->stash()["username"] = "John";
+        c->stash()["template"] = "site/test.html";
     }
 ```
 
