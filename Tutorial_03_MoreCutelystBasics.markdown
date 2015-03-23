@@ -574,4 +574,4 @@ In order to be able to use $c->forward and $c->detach later in the tutorial, you
 
 Check the http://localhost:3000/books/list URL in your browser. It should look the same manner as with earlier sections.
 
-You can jump to the next chapter of the tutorial here: Basic CRUD
+You can jump to the next chapter of the tutorial here: [Basic CRUD] (Tutorial_04_BasicCRUD)
