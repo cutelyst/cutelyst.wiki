@@ -53,17 +53,102 @@ Then load this into the myapp.db database with the following command:
 $ sqlite3 myapp.db < myapp02.sql
 ```
 
+#### Create a Authentication Store ####
+
+Cutelyst comes with a base AuthenticationStore class that can be subclassed to allow for integration with Authentication class, since we are not using an ORM this class will
+be used to fetch an user from the database we just changed.
+
+Create a src/authstoresql.h with the following content:
+```c++
+#ifndef AUTHSTORESQL_H
+#define AUTHSTORESQL_H
+
+#include <Cutelyst/Plugins/authenticationstore.h>
+
+using namespace Cutelyst;
+
+class AuthStoreSql : public AuthenticationStore
+{
+public:
+    explicit AuthStoreSql(QObject *parent = 0);
+
+    virtual AuthenticationUser findUser(Context *ctx, const CStringHash &userinfo);
+
+private:
+    QString m_idField;
+};
+
+#endif // AUTHSTORESQL_H
+```
+And src/authstore.sql:
+```c++
+#include "authstoresql.h"
+
+#include <QSqlQuery>
+#include <QSqlRecord>
+#include <QSqlError>
+#include <QDebug>
+
+AuthStoreSql::AuthStoreSql(QObject *parent) : AuthenticationStore(parent)
+{
+    m_idField = "username";
+}
+
+AuthenticationUser AuthStoreSql::findUser(Context *c, const CStringHash &userinfo)
+{
+    QString id = userinfo[m_idField];
+
+    QSqlQuery query;
+    query.prepare("SELECT * FROM users WHERE username = :username");
+    query.bindValue(":username", id);
+    query.exec();
+    qDebug() << query.executedQuery() <<  query.size();
+    if (query.exec() && query.next()) {
+        QVariant userId = query.value("id");
+        qDebug() << "FOUND USER -> " << userId.toInt();
+        AuthenticationUser user(userId.toString());
+
+        int columns = query.record().count();
+        // send column headers
+        QStringList cols;
+        for (int j = 0; j < columns; ++j) {
+            cols << query.record().fieldName(j);
+        }
+
+        for (int j = 0; j < columns; ++j) {
+            user.insert(cols.at(j),
+                        query.value(j).toString());
+        }
+
+        return user;
+    }
+    qDebug() << query.lastError().text();
+
+    return AuthenticationUser();
+}
+```
+
 ### Include Authentication and Session Plugins ###
 
 Edit src/myapp.cpp and update it as follows:
 ```c++
-#include <Cutelyst/Plugins/authentication.h>
 #include <Cutelyst/Plugins/Session>
+#include <Cutelyst/Plugins/authentication.h>
+#include <Cutelyst/Plugins/Authentication/credentialpassword.h>
+
+#include "authstoresql.h"
 
 bool MyApp::init()
 {
     ...
     registerPlugin(new Session(this));
+
+    Authentication *auth = new Authentication(this);
+    CredentialPassword *credential = new CredentialPassword;
+    credential->setPasswordType(CredentialPassword::Clear);
+    
+    auth->addRealm(new AuthStoreSql, credential);
+    registerPlugin(auth);
     ...
 }
 
@@ -71,11 +156,7 @@ bool MyApp::init()
 
 The Authentication plugin supports Authentication while the Session plugins are required to maintain state across multiple HTTP requests.
 
-### Configure Authentication ###
-
-...
-
-### Add Login and Logout Controllers ###
+#### Add Login and Logout Controllers ####
 
 Use the Cutelyst command to create two stub controller files:
 ```bash
@@ -87,6 +168,8 @@ You could easily use a single controller here. For example, you could have a Use
 Then open src/login.cpp, and update the definition of the method index to match:
 
 ```c++
+#include <Cutelyst/Plugins/authentication.h>
+
 void Login::index(Context *c)
 {
     // Get the username and password from form
@@ -98,7 +181,7 @@ void Login::index(Context *c)
     // If the username and password values were found in form
     if (!username.isNull() && !password.isNull()) {
         // Attempt to log the user in
-        if (!auth->authenticate(c, { {"username", username}, {"password", password} }).isNull()) {
+        if (auth->authenticate(c, { {"username", username}, {"password", password} })) {
             // If successful, then let them use the application
             c->response()->redirect(c->uriFor(c->controller("Books")->actionFor("list")));
             return;
@@ -118,359 +201,134 @@ void Login::index(Context *c)
 
 This controller fetches the username and password values from the login form and attempts to authenticate the user. If successful, it redirects the user to the book list page. If the login fails, the user will stay at the login page and receive an error message. If the username and password values are not present in the form, the user will be taken to the empty login form.
 
-Note that we could have used something like "sub default :Path", however, it is generally recommended (partly for historical reasons, and partly for code clarity) only to use default in MyApp::Controller::Root, and then mainly to generate the 404 not found page for the application.
+Note that we could have used something like "C_ATTR(index, :Path)", however, it is generally recommended (partly for historical reasons, and partly for code clarity) only to use an action that matches everything in Root controller of MyApp, and then mainly to generate the 404 not found page for the application.
 
-Instead, we are using "sub somename :Path :Args(0) {...}" here to specifically match the URL /login. Path actions (aka, "literal actions") create URI matches relative to the namespace of the controller where they are defined. Although Path supports arguments that allow relative and absolute paths to be defined, here we use an empty Path definition to match on just the name of the controller itself. The method name, index, is arbitrary. We make the match even more specific with the :Args(0) action modifier -- this forces the match on only /login, not /login/somethingelse.
+Instead, we are using "C_ATTR(somename, :Path :Args(0))" here to specifically match the URL /login. Path actions (aka, "literal actions") create URI matches relative to the namespace of the controller where they are defined. Although Path supports arguments that allow relative and absolute paths to be defined, here we use an empty Path definition to match on just the name of the controller itself. The method name, index, is arbitrary. We make the match even more specific with the :Args(0) action modifier -- this forces the match on only /login, not /login/somethingelse.
 
-Next, update the corresponding method in lib/MyApp/Controller/Logout.pm to match:
+Next, update the corresponding method in src/logout.cpp to match:
 
-    =head2 index
-    
-    Logout logic
-    
-    =cut
-    
-    sub index :Path :Args(0) {
-        my ($self, $c) = @_;
-    
-        # Clear the user's state
-        $c->logout;
-    
-        # Send the user to the starting point
-        $c->response->redirect($c->uri_for('/'));
-    }
-Add a Login Form TT Template Page
+```c++
+#include <Cutelyst/Plugins/authentication.h>
 
-Create a login form by opening root/src/login.tt2 and inserting:
-
-    [% META title = 'Login' %]
+void Logout::index(Context *c)
+{
+    // Retrieve the authentication plugin
+    Authentication *auth = c->plugin<Authentication*>();
     
-    <!-- Login form -->
-    <form method="post" action="[% c.uri_for('/login') %]">
-      <table>
-        <tr>
-          <td>Username:</td>
-          <td><input type="text" name="username" size="40" /></td>
-        </tr>
-        <tr>
-          <td>Password:</td>
-          <td><input type="password" name="password" size="40" /></td>
-        </tr>
-        <tr>
-          <td colspan="2"><input type="submit" name="submit" value="Submit" /></td>
-        </tr>
-      </table>
-    </form>
-Add Valid User Check
-
-We need something that provides enforcement for the authentication mechanism -- a global mechanism that prevents users who have not passed authentication from reaching any pages except the login page. This is generally done via an auto action/method in lib/MyApp/Controller/Root.pm.
-
-Edit the existing lib/MyApp/Controller/Root.pm class file and insert the following method:
-
-    =head2 auto
+    // Clear the user's state
+    auth->logout(c);
     
-    Check if there is a user and, if not, forward to login page
-    
-    =cut
-    
-    # Note that 'auto' runs after 'begin' but before your actions and that
-    # 'auto's "chain" (all from application path to most specific class are run)
-    # See the 'Actions' section of 'Cutelyst::Manual::Intro' for more info.
-    sub auto :Private {
-        my ($self, $c) = @_;
-    
-        # Allow unauthenticated users to reach the login page.  This
-        # allows unauthenticated users to reach any action in the Login
-        # controller.  To lock it down to a single action, we could use:
-        #   if ($c->action eq $c->controller('Login')->action_for('index'))
-        # to only allow unauthenticated access to the 'index' action we
-        # added above.
-        if ($c->controller eq $c->controller('Login')) {
-            return 1;
-        }
-    
-        # If a user doesn't exist, force login
-        if (!$c->user_exists) {
-            # Dump a log message to the development server debug output
-            $c->log->debug('***Root::auto User not found, forwarding to /login');
-            # Redirect the user to the login page
-            $c->response->redirect($c->uri_for('/login'));
-            # Return 0 to cancel 'post-auto' processing and prevent use of application
-            return 0;
-        }
-    
-        # User found, so return 1 to continue with processing after this 'auto'
-        return 1;
-    }
-As discussed in "CREATE A Cutelyst CONTROLLER" in Cutelyst::Manual::Tutorial::03_MoreCutelystBasics, every auto method from the application/root controller down to the most specific controller will be called. By placing the authentication enforcement code inside the auto method of lib/MyApp/Controller/Root.pm (or lib/MyApp.pm), it will be called for every request that is received by the entire application.
+    // Send the user to the starting point
+    c->response()->redirect(c->uriFor("/"));
+}
+```
 
-Displaying Content Only to Authenticated Users
+#### Include Login and Logout Controllers ####
 
-Let's say you want to provide some information on the login page that changes depending on whether the user has authenticated yet. To do this, open root/src/login.tt2 in your editor and add the following lines to the bottom of the file:
+Edit src/myapp.cpp and update it as follows:
+```c++
+#include "login.h"
+#include "logout.h"
 
+bool MyApp::init()
+{
     ...
-    <p>
-    [%
-       # This code illustrates how certain parts of the TT
-       # template will only be shown to users who have logged in
-    %]
-    [% IF c.user_exists %]
-        Please Note: You are already logged in as '[% c.user.username %]'.
-        You can <a href="[% c.uri_for('/logout') %]">logout</a> here.
-    [% ELSE %]
-        You need to log in to use this application.
-    [% END %]
-    [%#
-       Note that this whole block is a comment because the "#" appears
-       immediate after the "[%" (with no spaces in between).  Although it
-       can be a handy way to temporarily "comment out" a whole block of
-       TT code, it's probably a little too subtle for use in "normal"
-       comments.
-    %]
-    </p>
-Although most of the code is comments, the middle few lines provide a "you are already logged in" reminder if the user returns to the login page after they have already authenticated. For users who have not yet authenticated, a "You need to log in..." message is displayed (note the use of an IF-THEN-ELSE construct in TT).
+    registerController(new Login);
+    registerController(new Logout);
+    ...
+}
+```
 
-Try Out Authentication
+#### Add a Login Form TT Template Page ####
 
-The development server should have reloaded each time we edited one of the Controllers in the previous section. Now try going to http://localhost:3000/books/list and you should be redirected to the login page, hitting Shift+Reload or Ctrl+Reload if necessary (the "You are already logged in" message should not appear -- if it does, click the logout button and try again). Note the ***Root::auto User not found... debug message in the development server output. Enter username test01 and password mypass, and you should be taken to the Book List page.
+Create a login form by opening root/src/login.html and inserting:
 
-IMPORTANT NOTE: If you are having issues with authentication on Internet Explorer (or potentially other browsers), be sure to check the system clocks on both your server and client machines. Internet Explorer is very picky about timestamps for cookies. You can use the ntpq -p command on the Tutorial Virtual Machine to check time sync and/or use the following command to force a sync:
+```html
+<form method="post" action="/login">
+  <table>
+    <tr>
+      <td>Username:</td>
+      <td><input type="text" name="username" size="40" /></td>
+    </tr>
+    <tr>
+      <td>Password:</td>
+      <td><input type="password" name="password" size="40" /></td>
+    </tr>
+    <tr>
+      <td colspan="2"><input type="submit" name="submit" value="Submit" /></td>
+    </tr>
+  </table>
+</form>
+```
 
-    sudo ntpdate-debian
+#### Add Valid User Check ####
+
+We need something that provides enforcement for the authentication mechanism -- a global mechanism that prevents users who have not passed authentication from reaching any pages except the login page. This is generally done via an Auto action/method in src/root.cpp.
+
+Edit the existing src/root.h and src/root.cpp class file and insert the following method:
+
+```c++
+class Root : public Controller
+{
+    ...
+public:
+    /**
+     * Check if there is a user and, if not, forward to login page
+     */
+    C_ATTR(Auto, :Private)
+    bool Auto(Context *c);
+};
+```
+```c++
+#include <Cutelyst/Plugins/authentication.h>
+
+bool Root::Auto(Context *c)
+{
+    // Allow unauthenticated users to reach the login page.  This
+    // allows unauthenticated users to reach any action in the Login
+    // controller.  To lock it down to a single action, we could use:
+    //   if (c->action() eq c->controller("Login")->actionFor("index"))
+    // to only allow unauthenticated access to the 'index' action we
+    // added above
+    if (c->controller() == c->controller("Login")) {
+        return true;
+    }
+
+    // Retrieve the authentication plugin
+    Authentication *auth = c->plugin<Authentication*>();
+
+    // If a user doesn't exist, force login
+    if (!auth->userExists(c)) {
+        // Dump a log message to the development server debug output
+        qDebug("***Root::Auto User not found, forwarding to /login");
+
+        // Redirect the user to the login page
+        c->response()->redirect(c->uriFor("/login"));
+
+        // Return false to cancel 'post-auto' processing and prevent use of application
+        return false;
+    }
+
+    // User found, so return true to continue with processing after this 'auto'
+    return true;
+}
+```
+
+As discussed in "CREATE A CUTELYST CONTROLLER" in Cutelyst::Tutorial::03_MoreCutelystBasics, every Auto method from the application/root controller down to the most specific controller will be called. By placing the authentication enforcement code inside the auto method of src/root.cpp, it will be called for every request that is received by the entire application.
+
+#### Try Out Authentication ####
+
+The development server should have reloaded each time we recompiled the application in the previous section. Now try going to http://localhost:3000/books/list and you should be redirected to the login page, hitting Shift+Reload or Ctrl+Reload if necessary. Note the ***Root::Auto User not found... debug message in the development server output. Enter username test01 and password mypass, and you should be taken to the Book List page.
+
+IMPORTANT NOTE: If you are having issues with authentication on Internet Explorer (or potentially other browsers), be sure to check the system clocks on both your server and client machines. Internet Explorer is very picky about timestamps for cookies. You can use the ntpq -p command to check time sync and/or use the following command to force a sync:
+```bash
+$ sudo ntpdate-debian
+```
 Or, depending on your firewall configuration, try it with "-u":
-
+```bash
     sudo ntpdate-debian -u
+```
+
 Note: NTP can be a little more finicky about firewalls because it uses UDP vs. the more common TCP that you see with most Internet protocols. Worse case, you might have to manually set the time on your development box instead of using NTP.
-
-Open root/src/books/list.tt2 and add the following lines to the bottom (below the closing </table> tag):
-
-    ...
-    <p>
-      <a href="[% c.uri_for('/login') %]">Login</a>
-      <a href="[% c.uri_for(c.controller.action_for('form_create')) %]">Create</a>
-    </p>
-Reload your browser and you should now see a "Login" and "Create" links at the bottom of the page (as mentioned earlier, you can update template files without a development server reload). Click the first link to return to the login page. This time you should see the "You are already logged in" message.
-
-Finally, click the You can logout here link on the /login page. You should stay at the login page, but the message should change to "You need to log in to use this application."
-
-USING PASSWORD HASHES ^
-
-In this section we increase the security of our system by converting from cleartext passwords to SHA-1 password hashes that include a random "salt" value to make them extremely difficult to crack, even with dictionary and "rainbow table" attacks.
-
-Note: This section is optional. You can skip it and the rest of the tutorial will function normally.
-
-Be aware that even with the techniques shown in this section, the browser still transmits the passwords in cleartext to your application. We are just avoiding the storage of cleartext passwords in the database by using a salted SHA-1 hash. If you are concerned about cleartext passwords between the browser and your application, consider using SSL/TLS, made easy with modules such as Cutelyst::Plugin:RequireSSL and Cutelyst::ActionRole::RequireSSL.
-
-Re-Run the DBIC::Schema Model Helper to Include DBIx::Class::PassphraseColumn
-
-Let's re-run the model helper to have it include DBIx::Class::PassphraseColumn in all of the Result Classes it generates for us. Simply use the same command we saw in Chapters 3 and 4, but add ,PassphraseColumn to the components argument:
-
-    $ script/myapp_create.pl model DB DBIC::Schema MyApp::Schema \
-        create=static components=TimeStamp,PassphraseColumn dbi:SQLite:myapp.db \
-        on_connect_do="PRAGMA foreign_keys = ON"
-If you then open one of the Result Classes, you will see that it includes PassphraseColumn in the load_components line. Take a look at lib/MyApp/Schema/Result/User.pm since that's the main class where we want to use hashed and salted passwords:
-
-    __PACKAGE__->load_components("InflateColumn::DateTime", "TimeStamp", "PassphraseColumn");
-Modify the "password" Column to Use PassphraseColumn
-
-Open the file lib/MyApp/Schema/Result/User.pm and enter the following text below the "# DO NOT MODIFY THIS OR ANYTHING ABOVE!" line but above the closing "1;":
-
-    # Have the 'password' column use a SHA-1 hash and 20-byte salt
-    # with RFC 2307 encoding; Generate the 'check_password" method
-    __PACKAGE__->add_columns(
-        'password' => {
-            passphrase       => 'rfc2307',
-            passphrase_class => 'SaltedDigest',
-            passphrase_args  => {
-                algorithm   => 'SHA-1',
-                salt_random => 20.
-            },
-            passphrase_check_method => 'check_password',
-        },
-    );
-This redefines the automatically generated definition for the password fields at the top of the Result Class file to now use PassphraseColumn logic, storing passwords in RFC 2307 format (passphrase is set to rfc2307). passphrase_class can be set to the name of any Authen::Passphrase::* class, such as SaltedDigest to use Authen::Passphrase::SaltedDigest, or BlowfishCrypt to use Authen::Passphrase::BlowfishCrypt. passphrase_args is then used to customize the passphrase class you selected. Here we specified the digest algorithm to use as SHA-1 and the size of the salt to use, but we could have also specified any other option the selected passphrase class supports.
-
-Load Hashed Passwords in the Database
-
-Next, let's create a quick script to load some hashed and salted passwords into the password column of our users table. Open the file set_hashed_passwords.pl in your editor and enter the following text:
-
-    #!/usr/bin/perl
-    
-    use strict;
-    use warnings;
-    
-    use MyApp::Schema;
-    
-    my $schema = MyApp::Schema->connect('dbi:SQLite:myapp.db');
-    
-    my @users = $schema->resultset('User')->all;
-    
-    foreach my $user (@users) {
-        $user->password('mypass');
-        $user->update;
-    }
-PassphraseColumn lets us simply call $user-check_password($password)> to see if the user has supplied the correct password, or, as we show above, call $user-update($new_password)> to update the hashed password stored for this user.
-
-Then run the following command:
-
-    $ DBIC_TRACE=1 perl -Ilib set_hashed_passwords.pl
-We had to use the -Ilib argument to tell Perl to look under the lib directory for our MyApp::Schema model.
-
-The DBIC_TRACE output should show that the update worked:
-
-    $ DBIC_TRACE=1 perl -Ilib set_hashed_passwords.pl
-    SELECT me.id, me.username, me.password, me.email_address,
-    me.first_name, me.last_name, me.active FROM users me:
-    UPDATE users SET password = ? WHERE ( id = ? ):
-    '{SSHA}esgz64CpHMo8pMfgIIszP13ft23z/zio04aCwNdm0wc6MDeloMUH4g==', '1'
-    UPDATE users SET password = ? WHERE ( id = ? ):
-    '{SSHA}FpGhpCJus+Ea9ne4ww8404HH+hJKW/fW+bAv1v6FuRUy2G7I2aoTRQ==', '2'
-    UPDATE users SET password = ? WHERE ( id = ? ):
-    '{SSHA}ZyGlpiHls8qFBSbHr3r5t/iqcZE602XLMbkSVRRNl6rF8imv1abQVg==', '3'
-But we can further confirm our actions by dumping the users table:
-
-    $ sqlite3 myapp.db "select * from users"
-    1|test01|{SSHA}esgz64CpHMo8pMfgIIszP13ft23z/zio04aCwNdm0wc6MDeloMUH4g==|t01@na.com|Joe|Blow|1
-    2|test02|{SSHA}FpGhpCJus+Ea9ne4ww8404HH+hJKW/fW+bAv1v6FuRUy2G7I2aoTRQ==|t02@na.com|Jane|Doe|1
-    3|test03|{SSHA}ZyGlpiHls8qFBSbHr3r5t/iqcZE602XLMbkSVRRNl6rF8imv1abQVg==|t03@na.com|No|Go|0
-As you can see, the passwords are much harder to steal from the database (not only are the hashes stored, but every hash is different even though the passwords are the same because of the added "salt" value). Also note that this demonstrates how to use a DBIx::Class model outside of your web application -- a very useful feature in many situations.
-
-Enable Hashed and Salted Passwords
-
-Edit lib/MyApp.pm and update the config() section for Plugin::Authentication it to match the following text (the only change is to the password_type field):
-
-    # Configure SimpleDB Authentication
-    __PACKAGE__->config(
-        'Plugin::Authentication' => {
-            default => {
-                class           => 'SimpleDB',
-                user_model      => 'DB::User',
-                password_type   => 'self_check',
-            },
-        },
-    );
-The use of self_check will cause Cutelyst::Plugin::Authentication::Store::DBIx::Class to call the check_password method we enabled on our password columns.
-
-Try Out the Hashed Passwords
-
-The development server should restart as soon as your save the lib/MyApp.pm file in the previous section. You should now be able to go to http://localhost:3000/books/list and login as before. When done, click the "logout" link on the login page (or point your browser at http://localhost:3000/logout).
-
-USING THE SESSION FOR FLASH ^
-
-As discussed in the previous chapter of the tutorial, flash allows you to set variables in a way that is very similar to stash, but it will remain set across multiple requests. Once the value is read, it is cleared (unless reset). Although flash has nothing to do with authentication, it does leverage the same session plugins. Now that those plugins are enabled, let's go back and update the "delete and redirect with query parameters" code seen at the end of the Basic CRUD chapter of the tutorial to take advantage of flash.
-
-First, open lib/MyApp/Controller/Books.pm and modify sub delete to match the following (everything after the model search line of code has changed):
-
-    =head2 delete
-    
-    Delete a book
-    
-    =cut
-    
-    sub delete :Chained('object') :PathPart('delete') :Args(0) {
-        my ($self, $c) = @_;
-    
-        # Use the book object saved by 'object' and delete it along
-        # with related 'book_authors' entries
-        $c->stash->{object}->delete;
-    
-        # Use 'flash' to save information across requests until it's read
-        $c->flash->{status_msg} = "Book deleted";
-    
-        # Redirect the user back to the list page
-        $c->response->redirect($c->uri_for($self->action_for('list')));
-    }
-Next, open root/src/wrapper.tt2 and update the TT code to pull from flash vs. the status_msg query parameter:
-
-    ...
-    <div id="content">
-        [%# Status and error messages %]
-        <span class="message">[% status_msg || c.flash.status_msg %]</span>
-        <span class="error">[% error_msg %]</span>
-        [%# This is where TT will stick all of your template's contents. -%]
-        [% content %]
-    </div><!-- end content -->
-    ...
-Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to replace "|| c.request.params.status_msg" with "c.flash.status_msg" in the <span class="message"> line.
-
-Try Out Flash
-
-Authenticate using the login screen and then point your browser to http://localhost:3000/books/url_create/Test/1/4 to create an extra several books. Click the "Return to list" link and delete one of the "Test" books you just added. The flash mechanism should retain our "Book deleted" status message across the redirect.
-
-NOTE: While flash will save information across multiple requests, it does get cleared the first time it is read. In general, this is exactly what you want -- the flash message will get displayed on the next screen where it's appropriate, but it won't "keep showing up" after that first time (unless you reset it). Please refer to Cutelyst::Plugin::Session for additional information.
-
-Note: There is also a flash-to-stash feature that will automatically load the contents the contents of flash into stash, allowing us to use the more typical c.flash.status_msg in our TT template in lieu of the more verbose status_msg || c.flash.status_msg we used above. Consult Cutelyst::Plugin::Session for additional information.
-
-Switch To Cutelyst::Plugin::StatusMessages
-
-Although the query parameter technique we used in Chapter 4 and the flash approach we used above will work in most cases, they both have their drawbacks. The query parameters can leave the status message on the screen longer than it should (for example, if the user hits refresh). And flash can display the wrong message on the wrong screen (flash just shows the message on the next page for that user... if the user has multiple windows or tabs open, then the wrong one can get the status message).
-
-Cutelyst::Plugin::StatusMessage is designed to address these shortcomings. It stores the messages in the user's session (so they are available across multiple requests), but ties each status message to a random token. By passing this token across the redirect, we are no longer relying on a potentially ambiguous "next request" like we do with flash. And, because the message is deleted the first time it's displayed, the user can hit refresh and still only see the message a single time (even though the URL may continue to reference the token, it's only displayed the first time). The use of StatusMessage or a similar mechanism is recommended for all Cutelyst applications.
-
-To enable StatusMessage, first edit lib/MyApp.pm and add StatusMessage to the list of plugins:
-
-    use Cutelyst qw/
-        -Debug
-        ConfigLoader
-        Static::Simple
-    
-        StackTrace
-    
-        Authentication
-    
-        Session
-        Session::Store::File
-        Session::State::Cookie
-    
-        StatusMessage
-    /;
-Then edit lib/MyApp/Controller/Books.pm and modify the delete action to match the following:
-
-    sub delete :Chained('object') :PathPart('delete') :Args(0) {
-        my ($self, $c) = @_;
-    
-        # Saved the PK id for status_msg below
-        my $id = $c->stash->{object}->id;
-    
-        # Use the book object saved by 'object' and delete it along
-        # with related 'book_authors' entries
-        $c->stash->{object}->delete;
-    
-        # Redirect the user back to the list page
-        $c->response->redirect($c->uri_for($self->action_for('list'),
-            {mid => $c->set_status_msg("Deleted book $id")}));
-    }
-This uses the set_status_msg that the plugin added to $c to save the message under a random token. (If we wanted to save an error message, we could have used set_error_msg.) Because set_status_msg and set_error_msg both return the random token, we can assign that value to the "mid" query parameter via uri_for as shown above.
-
-Next, we need to make sure that the list page will load display the message. The easiest way to do this is to take advantage of the chained dispatch we implemented in Chapter 4. Edit lib/MyApp/Controller/Books.pm again and update the base action to match:
-
-    sub base :Chained('/') :PathPart('books') :CaptureArgs(0) {
-        my ($self, $c) = @_;
-    
-        # Store the ResultSet in stash so it's available for other methods
-        $c->stash(resultset => $c->model('DB::Book'));
-    
-        # Print a message to the debug log
-        $c->log->debug('*** INSIDE BASE METHOD ***');
-    
-        # Load status messages
-        $c->load_status_msgs;
-    }
-That way, anything that chains off base will automatically get any status or error messages loaded into the stash. Let's convert the list action to take advantage of this. Modify the method signature for list from:
-
-    sub list :Local {
-to:
-
-    sub list :Chained('base') :PathPart('list') :Args(0) {
-Finally, let's clean up the status/error message code in our wrapper template. Edit root/src/wrapper.tt2 and change the "content" div to match the following:
-
-    <div id="content">
-        [%# Status and error messages %]
-        <span class="message">[% status_msg %]</span>
-        <span class="error">[% error_msg %]</span>
-        [%# This is where TT will stick all of your template's contents. -%]
-        [% content %]
-    </div><!-- end content -->
-Now go to http://localhost:3000/books/list in your browser. Delete another of the "Test" books you added in the previous step. You should get redirection from the delete action back to the list action, but with a "mid=########" message ID query parameter. The screen should say "Deleted book #" (where # is the PK id of the book you removed). However, if you hit refresh in your browser, the status message is no longer displayed (even though the URL does still contain the message ID token, it is ignored -- thereby keeping the state of our status/error messages in sync with the users actions).
 
 You can jump to the next chapter of the tutorial here: Authorization
