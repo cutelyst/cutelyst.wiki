@@ -2,8 +2,6 @@
 
 Now that we finally have a simple yet functional application, we can focus on providing authentication (with authorization coming next in Chapter 6).
 
-This chapter of the tutorial is divided into two main sections: 1) basic, cleartext authentication and 2) hash-based authentication.
-
 ## BASIC AUTHENTICATION ##
 
 This section explores how to add authentication logic to a Cutelyst application.
