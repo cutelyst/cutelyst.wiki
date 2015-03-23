@@ -1,12 +1,19 @@
-## DESCRIPTION ##
+### Overview
+1. [Introduction] (Tutorial_01_Intro)
+2. [Cutelyst Basics] (Tutorial_02_CutelystBasics)
+3. [More Cutelyst Basics] (Tutorial_03_MoreCutelystBasics)
+4. [Basic CRUD] (Tutorial_04_BasicCRUD)
+5. [Authentication] (Tutorial_05_Authentication)
+
+### DESCRIPTION
 
 Now that we finally have a simple yet functional application, we can focus on providing authentication (with authorization coming next in Chapter 6).
 
-## BASIC AUTHENTICATION ##
+### BASIC AUTHENTICATION
 
 This section explores how to add authentication logic to a Cutelyst application.
 
-### Add Users and Roles to the Database ###
+#### Add Users and Roles to the Database
 
 First, we add both user and role information to the database (we will add the role information here although it will not be used until the authorization section, Chapter 6). Create a new SQL script file by opening myapp02.sql in your editor and insert:
 ```sql
@@ -51,7 +58,7 @@ Then load this into the myapp.db database with the following command:
 $ sqlite3 myapp.db < myapp02.sql
 ```
 
-#### Create a Authentication Store ####
+#### Create a Authentication Store
 
 Cutelyst comes with a base AuthenticationStore class that can be subclassed to allow for integration with Authentication class, since we are not using an ORM this class will
 be used to fetch an user from the database we just changed.
@@ -126,7 +133,7 @@ AuthenticationUser AuthStoreSql::findUser(Context *c, const CStringHash &userinf
 }
 ```
 
-### Include Authentication and Session Plugins ###
+#### Include Authentication and Session Plugins
 
 Edit src/myapp.cpp and update it as follows:
 ```c++
@@ -154,7 +161,7 @@ bool MyApp::init()
 
 The Authentication plugin supports Authentication while the Session plugins are required to maintain state across multiple HTTP requests.
 
-#### Add Login and Logout Controllers ####
+#### Add Login and Logout Controllers
 
 Use the Cutelyst command to create two stub controller files:
 ```bash
@@ -221,7 +228,7 @@ void Logout::index(Context *c)
 }
 ```
 
-#### Include Login and Logout Controllers ####
+#### Include Login and Logout Controllers
 
 Edit src/myapp.cpp and update it as follows:
 ```c++
@@ -237,7 +244,7 @@ bool MyApp::init()
 }
 ```
 
-#### Add a Login Form TT Template Page ####
+#### Add a Login Form TT Template Page
 
 Create a login form by opening root/src/login.html and inserting:
 
@@ -259,7 +266,7 @@ Create a login form by opening root/src/login.html and inserting:
 </form>
 ```
 
-#### Add Valid User Check ####
+#### Add Valid User Check
 
 We need something that provides enforcement for the authentication mechanism -- a global mechanism that prevents users who have not passed authentication from reaching any pages except the login page. This is generally done via an Auto action/method in src/root.cpp.
 
@@ -314,7 +321,7 @@ bool Root::Auto(Context *c)
 
 As discussed in "CREATE A CUTELYST CONTROLLER" in Cutelyst::Tutorial::03_MoreCutelystBasics, every Auto method from the application/root controller down to the most specific controller will be called. By placing the authentication enforcement code inside the auto method of src/root.cpp, it will be called for every request that is received by the entire application.
 
-#### Try Out Authentication ####
+#### Try Out Authentication
 
 The development server should have reloaded each time we recompiled the application in the previous section. Now try going to http://localhost:3000/books/list and you should be redirected to the login page, hitting Shift+Reload or Ctrl+Reload if necessary. Note the ***Root::Auto User not found... debug message in the development server output. Enter username test01 and password mypass, and you should be taken to the Book List page.
 
@@ -328,5 +335,3 @@ Or, depending on your firewall configuration, try it with "-u":
 ```
 
 Note: NTP can be a little more finicky about firewalls because it uses UDP vs. the more common TCP that you see with most Internet protocols. Worse case, you might have to manually set the time on your development box instead of using NTP.
-
-You can jump to the next chapter of the tutorial here: Authorization
