@@ -68,26 +68,26 @@ Then edit src/books.h and add the following method to the controller:
  * Fetch all book objects and pass to books/list.html in stash to be displayed
  */
 C_ATTR(list, :Local)
-void list(Context *ctx);
+void list(Context *c);
 ```
 And in src/books.cpp the implementation:
 
 ```c++
-void Books::list(Context *ctx)
+void Books::list(Context *c)
 {
-    // ctx is the Cutelyst::Context that's used to 'glue together'
+    // c is the Cutelyst::Context that's used to 'glue together'
     // the various components that make up the application
 
     // Retrieve all of the book records as book model objects and store in the
     // stash where they can be accessed by the Grantlee template
-    // ctx->stash()["books"] = sql result;
+    // c->stash()["books"] = sql result;
     // But, for now, use this code until we create the model later
-    ctx->stash()["books"] = "";
+    c->stash()["books"] = "";
 
     // Set the Grantlee template to use. You will almost always want to do this
     // in your action methods (action methods respond to user input in
     // your controllers).
-    ctx->stash()["template"] = "books/list.html";
+    c->stash()["template"] = "books/list.html";
 }
 ```
 Here we see "Cutelyst Context object", which is automatically passed as the first argument to all Cutelyst action methods. It is used to pass information between components and provide access to Cutelyst and plugin functionality.
@@ -367,11 +367,11 @@ Now open src/books.cpp and add the code to fetch the list of books:
 ```diff
 + #include <QtSql>
 + #include "myapp.h"
-void Books::list(Context *ctx)
+void Books::list(Context *c)
 {
 +     QSqlQuery query;
 +     if (query.exec("SELECT * FROM book")) {
-+         ctx->stash()["books"] = MyApp::sqlQueryToStash(&query);
++         c->stash()["books"] = MyApp::sqlQueryToStash(&query);
 +     }
 }
 ```
@@ -450,7 +450,7 @@ Next you need to set up your wrapper template. Basically, you'll want to take th
         <span class="message">{{ status_msg }}</span>
         <span class="error">{{ error_msg }}</span>
     {% comment %} This is where Grantlee will stick all of your template's contents.{% endcomment %}
-    {% include template %}
+    {{ content }}
 </div><!-- end content -->
 </div><!-- end bodyblock -->
 
@@ -539,7 +539,7 @@ Once your controller logic has processed the request from a user, it forwards pr
 ```c++
 private:
     C_ATTR(End, :ActionClass("RenderView"))
-    void End(Context *ctx) { Q_UNUSED(ctx); }
+    void End(Context *c) { Q_UNUSED(c); }
 ```
 The following bullet points provide a quick overview of the RenderView process:
 
@@ -550,16 +550,16 @@ Because *End* is empty, this effectively just runs the default logic in RenderVi
 
 ### Using The Default Template Name ###
 
-By default, Cutelyst::View::Grantlee will look for a template that uses the same name as your controller action, allowing you to save the step of manually specifying the template name in each action. For example, this would allow us to remove the ctx->stash()["template"] = 'books/list.html'; line of our list action in the Books controller. Open src/books.cpp in your editor and comment out this line to match the following:
+By default, Cutelyst::View::Grantlee will look for a template that uses the same name as your controller action, allowing you to save the step of manually specifying the template name in each action. For example, this would allow us to remove the c->stash()["template"] = 'books/list.html'; line of our list action in the Books controller. Open src/books.cpp in your editor and comment out this line to match the following:
 
 ```diff
--    ctx->stash()["template"] = "books/list.html";
-+    // ctx->stash()["template"] = "books/list.html";
+-    c->stash()["template"] = "books/list.html";
++    // c->stash()["template"] = "books/list.html";
 ```
 
 You should now be able to access the http://localhost:3000/books/list URL as before.
 
-NOTE: If you use the default template technique, you will not be able to use either the ctx->forward or the ctx->detach mechanisms (these are discussed in Chapter 2 and Chapter 9 of the Tutorial).
+NOTE: If you use the default template technique, you will not be able to use either the c->forward or the c->detach mechanisms (these are discussed in Chapter 2 and Chapter 9 of the Tutorial).
 
 IMPORTANT: Make sure that you do not skip the following section before continuing to the next chapter 4 Basic CRUD.
 
@@ -568,8 +568,8 @@ IMPORTANT: Make sure that you do not skip the following section before continuin
 In order to be able to use $c->forward and $c->detach later in the tutorial, you should remove the comment from the statement in sub list in lib/MyApp/Controller/Books.pm:
 
 ```diff
--    // ctx->stash()["template"] = "books/list.html";
-+    ctx->stash()["template"] = "books/list.html";
+-    // c->stash()["template"] = "books/list.html";
++    c->stash()["template"] = "books/list.html";
 ```
 
 Check the http://localhost:3000/books/list URL in your browser. It should look the same manner as with earlier sections.
