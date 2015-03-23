@@ -55,112 +55,67 @@ $ sqlite3 myapp.db < myapp02.sql
 
 ### Include Authentication and Session Plugins ###
 
-Edit lib/MyApp.pm and update it as follows (everything below StackTrace is new):
+Edit src/myapp.cpp and update it as follows:
+```c++
+#include <Cutelyst/Plugins/authentication.h>
+#include <Cutelyst/Plugins/Session>
 
-    # Load plugins
-    use Cutelyst qw/
-        -Debug
-        ConfigLoader
-        Static::Simple
-    
-        StackTrace
-    
-        Authentication
-    
-        Session
-        Session::Store::File
-        Session::State::Cookie
-    /;
-Note: As discussed in Chapter 3, different versions of Cutelyst::Devel have used a variety of methods to load the plugins, but we are going to use the current Cutelyst 5.9 practice of putting them on the use Cutelyst line.
+bool MyApp::init()
+{
+    ...
+    registerPlugin(new Session(this));
+    ...
+}
+
+```
 
 The Authentication plugin supports Authentication while the Session plugins are required to maintain state across multiple HTTP requests.
 
-Note that the only required Authentication class is the main one. This is a change that occurred in version 0.09999_01 of the Authentication plugin. You do not need to specify a particular Authentication::Store or Authentication::Credential you want to use. Instead, indicate the Store and Credential you want to use in your application configuration (see below).
+### Configure Authentication ###
 
-Make sure you include the additional plugins as new dependencies in the Makefile.PL file something like this:
+...
 
-    requires 'Cutelyst::Plugin::Authentication';
-    requires 'Cutelyst::Plugin::Session';
-    requires 'Cutelyst::Plugin::Session::Store::File';
-    requires 'Cutelyst::Plugin::Session::State::Cookie';
-Note that there are several options for Session::Store. Session::Store::Memcached is generally a good choice if you are on Unix. If you are running on Windows Session::Store::File is fine. Consult Session::Store and its subclasses for additional information and options (for example to use a database-backed session store).
+### Add Login and Logout Controllers ###
 
-Configure Authentication
-
-There are a variety of ways to provide configuration information to Cutelyst::Plugin::Authentication. Here we will use Cutelyst::Authentication::Realm::SimpleDB because it automatically sets a reasonable set of defaults for us. (Note: the SimpleDB here has nothing to do with the SimpleDB offered in Amazon's web services offerings -- here we are only talking about a "simple" way to use your DB as an authentication backend.) Open lib/MyApp.pm and place the following text above the call to __PACKAGE__->setup();:
-
-    # Configure SimpleDB Authentication
-    __PACKAGE__->config(
-        'Plugin::Authentication' => {
-            default => {
-                class           => 'SimpleDB',
-                user_model      => 'DB::User',
-                password_type   => 'clear',
-            },
-        },
-    );
-We could have placed this configuration in myapp.conf, but placing it in lib/MyApp.pm is probably a better place since it's not likely something that users of your application will want to change during deployment (or you could use a mixture: leave class and user_model defined in lib/MyApp.pm as we show above, but place password_type in myapp.conf to allow the type of password to be easily modified during deployment). We will stick with putting all of the authentication-related configuration in lib/MyApp.pm for the tutorial, but if you wish to use myapp.conf, just convert to the following code:
-
-    <Plugin::Authentication>
-        <default>
-            password_type clear
-            user_model    DB::User
-            class         SimpleDB
-        </default>
-    </Plugin::Authentication>
-TIP: Here is a short script that will dump the contents of MyApp-config> to Config::General format in myapp.conf:
-
-    $ Cutelyst_DEBUG=0 perl -Ilib -e 'use MyApp; use Config::General;
-        Config::General->new->save_file("myapp.conf", MyApp->config);'
-HOWEVER, if you try out the command above, be sure to delete the "myapp.conf" command. Otherwise, you will wind up with duplicate configurations.
-
-NOTE: Because we are using SimpleDB along with a database layout that complies with its default assumptions: we don't need to specify the names of the columns where our username and password information is stored (hence, the "Simple" part of "SimpleDB"). That being said, SimpleDB lets you specify that type of information if you need to. Take a look at Cutelyst::Authentication::Realm::SimpleDB for details.
-
-Add Login and Logout Controllers
-
-Use the Cutelyst create script to create two stub controller files:
-
-    $ script/myapp_create.pl controller Login
-    $ script/myapp_create.pl controller Logout
+Use the Cutelyst command to create two stub controller files:
+```bash
+$ cutelyst --controller Login
+$ cutelyst --controller Logout
+```
 You could easily use a single controller here. For example, you could have a User controller with both login and logout actions. Remember, Cutelyst is designed to be very flexible, and leaves such matters up to you, the designer and programmer.
 
-Then open lib/MyApp/Controller/Login.pm, and update the definition of sub index to match:
+Then open src/login.cpp, and update the definition of the method index to match:
 
-    =head2 index
-    
-    Login logic
-    
-    =cut
-    
-    sub index :Path :Args(0) {
-        my ($self, $c) = @_;
-    
-        # Get the username and password from form
-        my $username = $c->request->params->{username};
-        my $password = $c->request->params->{password};
-    
-        # If the username and password values were found in form
-        if ($username && $password) {
-            # Attempt to log the user in
-            if ($c->authenticate({ username => $username,
-                                   password => $password  } )) {
-                # If successful, then let them use the application
-                $c->response->redirect($c->uri_for(
-                    $c->controller('Books')->action_for('list')));
-                return;
-            } else {
-                # Set an error message
-                $c->stash(error_msg => "Bad username or password.");
-            }
+```c++
+void Login::index(Context *c)
+{
+    // Get the username and password from form
+    QString username = c->request()->param("username");
+    QString password = c->request()->param("password");
+
+    Authentication *auth = c->plugin<Authentication*>();
+
+    // If the username and password values were found in form
+    if (!username.isNull() && !password.isNull()) {
+        // Attempt to log the user in
+        if (!auth->authenticate(c, { {"username", username}, {"password", password} }).isNull()) {
+            // If successful, then let them use the application
+            c->response()->redirect(c->uriFor(c->controller("Books")->actionFor("list")));
+            return;
         } else {
-            # Set an error message
-            $c->stash(error_msg => "Empty username or password.")
-                unless ($c->user_exists);
+            // Set an error message
+            c->stash()["error_msg"] = "Bad username or password.";
         }
-    
-        # If either of above don't work out, send to the login page
-        $c->stash(template => 'login.tt2');
+    } else if (!auth->userExists(c)) {
+        // Set an error message
+        c->stash()["error_msg"] = "Empty username or password.";
     }
+
+    // If either of above don't work out, send to the login page
+    c->stash()["template"] = "login.html";
+}
+```
+
 This controller fetches the username and password values from the login form and attempts to authenticate the user. If successful, it redirects the user to the book list page. If the login fails, the user will stay at the login page and receive an error message. If the username and password values are not present in the form, the user will be taken to the empty login form.
 
 Note that we could have used something like "sub default :Path", however, it is generally recommended (partly for historical reasons, and partly for code clarity) only to use default in MyApp::Controller::Root, and then mainly to generate the 404 not found page for the application.
