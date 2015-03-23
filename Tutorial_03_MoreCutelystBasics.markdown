@@ -1,17 +1,18 @@
-# Overview #
+### Overview
 1. [Introduction] (Tutorial_01_Intro)
 2. [Cutelyst Basics] (Tutorial_02_CutelystBasics)
 3. [More Cutelyst Basics] (Tutorial_03_MoreCutelystBasics)
-3. [Basic CRUD] (Tutorial_04_BasicCRUD)
+4. [Basic CRUD] (Tutorial_04_BasicCRUD)
+5. [Authentication] (Tutorial_05_Authentication)
 
-## DESCRIPTION ##
+### DESCRIPTION
 
 This chapter of the tutorial builds on the work done in Chapter 2 to explore some features that are more typical of "real world" web applications. From this chapter of the tutorial onward, we will be building a simple book database application. Although the application will be too limited to be of use to anyone, it should provide a basic environment where we can explore a variety of features used in virtually all web applications.
 
-## CREATE A NEW APPLICATION ##
+### CREATE A NEW APPLICATION
 
 The remainder of the tutorial will build an application called MyApp. First use the Cutelyst cutelyst command to initialize the framework for the MyApp application (make sure you aren't still inside the directory of the Hello application from the previous chapter of the tutorial or in a directory that already has a "MyApp" subdirectory):
-```
+```bash
 $ cutelyst --create-app MyApp
  created "MyApp"
  created "MyApp/CMakeLists.txt"
@@ -22,11 +23,12 @@ $ cutelyst --create-app MyApp
 Change to application directory, then build directory and Run "cmake .." to make sure your install is complete
 ```
 And change the "MyApp" directory the helper created:
-
-    $ cd MyApp
+```bash
+$ cd MyApp
+```
 This creates a similar skeletal structure to what we saw in Chapter 2 of the tutorial, except with MyApp and myapp substituted for Hello and hello.
 
-## CUTELYST PLUGINS ##
+### CUTELYST PLUGINS
 
 Take a look at the file src/myapp.cpp that the helper created above. By default, Cutelyst enables one plugin:
 
@@ -35,7 +37,7 @@ StaticSimple provides an easy way to serve static content, such as images and CS
 
 Make sure when adding new plugins register them with Application::registerPlugin() as well as adding it's new dependency within the CMakeLists.txt file.
 
-## CREATE A CUTELYST CONTROLLER ##
+### CREATE A CUTELYST CONTROLLER
 
 As discussed earlier, controllers are where you write methods that interact with user input. Typically, controller methods respond to GET and POST requests from the user's web browser.
 
@@ -108,11 +110,11 @@ Unlike the other actions where only a single method is called for each request, 
 
 **:Chained** -- Newer Cutelyst applications tend to use the Chained dispatch form of action types because of its power and flexibility. It allows a series of controller methods to be automatically dispatched when servicing a single user request. See Cutelyst::Manual::Tutorial::04_BasicCRUD and Cutelyst::DispatchType::Chained for more information on chained actions.
 
-## CATALYST VIEWS ##
+### CUTELYST VIEWS
 
 As mentioned in Chapter 2 of the tutorial, views are where you render output, typically for display in the user's web browser (but can generate other types of output such as PDF or JSON). The code in src/myapp.cpp selects the type of view to use, with the actual rendering template found in the root directory. As with virtually every aspect of Cutelyst, options abound when it comes to the specific view technology you adopt inside your application. However, most Cutelyst applications use the Grantlee (for more information on TT, see http://www.grantlee.org). At the moment other somewhat popular view technology is ClearSilver (http://www.clearsilver.net/).
 
-### Register a Cutelyst View ###
+#### Register a Cutelyst View
 
 It is now up to you to decide how you want to structure your view layout. For the tutorial, we will start with a very simple Grantlee template to initially demonstrate the concepts, but quickly migrate to a more typical "wrapper page" type of configuration (where the "wrapper" controls the overall "look and feel" of your site from a single file or set of files).
 
@@ -135,7 +137,7 @@ Please stick with the settings above for the duration of the tutorial, but feel 
 
 Note: We will use root/src as the base directory for our template files, with a full naming convention of root/src/_controller_name_/_action_name_.html. Another popular option is to use root/ as the base (with a full filename pattern of root/_controller_name_/_action_name_.html).
 
-Create a Grantlee Template Page
+#### Create a Grantlee Template Page
 
 First create a directory for book-related TT templates:
 ```bash
@@ -164,7 +166,7 @@ The {% and %} tags are used to delimit Grantlee code. Grantlee supports a wide v
 
 TIP: While you can build all sorts of complex logic into your Grantlee templates, you should in general keep the "code" part of your templates as simple as possible.
 
-### Test Run The Application ###
+#### Test Run The Application
 
 To test your work so far, compile then start the development server:
 ```bash
@@ -174,7 +176,7 @@ Then point your browser to http://localhost:3000 and you should still get the Cu
 
 If you run into problems getting your application to run correctly, it might be helpful to refer to some of the debugging techniques covered in the Debugging chapter of the tutorial.
 
-## CREATE A SQLITE DATABASE ##
+### CREATE A SQLITE DATABASE
 
 In this step, we make a text file with the required SQL commands to create a database table and load some sample data. We will use SQLite (http://www.sqlite.org), a popular database that is lightweight and easy to use. Be sure to get at least version 3. Open myapp01.sql in your editor and enter:
 
@@ -256,7 +258,7 @@ As with most other SQL tools, if you are using the full "interactive" environmen
 
 For using other databases, such as PostgreSQL or MySQL, see Appendix 2.
 
-## DATABASE ACCESS WITH QtSql ##
+### DATABASE ACCESS WITH QtSql
 
 Cutelyst can be used in conjunction with ORMs such as QxORM (http://www.qxorm.com/) or ODB (http://codesynthesis.com/products/odb/), but for the time being we are going to use QtSql and write our own SQL statements. In future we might write appendixes for them, so for now make sure you have QtSql development packages as well as Qt Sqlite3 driver installed.
 
@@ -303,7 +305,7 @@ bool MyApp::postFork()
 }
 ```
 
-## ENABLE THE MODEL IN THE CONTROLLER ##
+### ENABLE THE MODEL IN THE CONTROLLER
 
 For the time being QtSql (5.4) or more specifically QSqlQuery doesn't provide any form of introspection, which makes it unusable for QML and Grantlee which require it, because of that we need to read all result and put it into introspectable objects (such as QVariantHash).
 
@@ -376,7 +378,7 @@ void Books::list(Context *c)
 }
 ```
 
-### Test Run The Application ###
+#### Test Run The Application
 
 First let's rebuild the application and make sure everything got built:
 ```bash
@@ -394,11 +396,11 @@ To view the book list, change the URL in your browser to http://localhost:3000/b
 
 You now have the beginnings of a simple but workable web application. Continue on to future sections and we will develop the application more fully.
 
-## CREATE A WRAPPER FOR THE VIEW ##
+### CREATE A WRAPPER FOR THE VIEW
 
 When using Grantlee, you can (and should) create a wrapper that will literally wrap content around each of your templates. This is certainly useful as you have one main source for changing things that will appear across your entire site/application instead of having to edit many individual files.
 
-### Configure the view in myapp.cpp For The Wrapper ###
+#### Configure the view in myapp.cpp For The Wrapper
 
 In order to create a wrapper, you must first edit your view object and tell it where to find your wrapper file.
 
@@ -415,7 +417,7 @@ bool MyApp::init()
 }
 ```
 
-Create the Wrapper Template File and Stylesheet
+#### Create the Wrapper Template File and Stylesheet
 
 Next you need to set up your wrapper template. Basically, you'll want to take the overall layout of your site and put it into this file. For the tutorial, open root/src/wrapper.html and input the following:
 
@@ -474,7 +476,7 @@ Notes:
 The Cutelyst stash only lasts for a single HTTP request. If you need to retain information across requests you can use Cutelyst::Plugin::Session (we will use Cutelyst sessions in the Authentication chapter of the tutorial).
 Although it is beyond the scope of this tutorial, you may wish to use a JavaScript or AJAX tool such as jQuery (http://www.jquery.com) or Dojo (http://www.dojotoolkit.org).
 
-### Create A Basic Stylesheet ###
+#### Create A Basic Stylesheet
 
 First create a central location for stylesheets under the static directory:
 ```bash
@@ -523,13 +525,13 @@ Then open the file root/static/css/main.css (the file referenced in the styleshe
     
 You may wish to check out a "CSS Framework" like Emastic (http://code.google.com/p/emastic/) as a way to quickly provide lots of high-quality CSS functionality.
 
-### Test Run The Application ###
+#### Test Run The Application
 
 Rebuild and hit "Reload" in your web browser and you should now see a formatted version of our basic book list. (Again, the development server should have automatically restarted when you run make. If you are not using the "-r" option, you will need to hit Ctrl-C and manually restart it. Also note that the development server does NOT need to restart for changes to the Grantlee and static files we created and edited in the root directory -- those updates are handled on a per-request basis.)
 
 Although our wrapper and stylesheet are obviously very simple, you should see how it allows us to control the overall look of an entire website from two central files. To add new pages to the site, just provide a template that fills in the content section of our wrapper template -- the wrapper will provide the overall feel of the page.
 
-### OPTIONAL INFORMATION ###
+### OPTIONAL INFORMATION
 
 NOTE: The rest of this chapter of the tutorial is optional. You can skip to Chapter 4, Basic CRUD, if you wish.
 
@@ -548,7 +550,7 @@ At the end of a given user request, Cutelyst will call the most specific *End* m
 Because the definition includes an ActionClass attribute, the Cutelyst::Action::RenderView logic will be executed after any code inside the definition of *End* is run. See Cutelyst::Manual::Actions for more information on ActionClass.
 Because *End* is empty, this effectively just runs the default logic in RenderView. However, you can easily extend the RenderView logic by adding your own code inside the empty method body ({}) created by the Cutelyst Helpers when we first ran the cutelst command to initialize our application.
 
-### Using The Default Template Name ###
+#### Using The Default Template Name
 
 By default, Cutelyst::View::Grantlee will look for a template that uses the same name as your controller action, allowing you to save the step of manually specifying the template name in each action. For example, this would allow us to remove the c->stash()["template"] = 'books/list.html'; line of our list action in the Books controller. Open src/books.cpp in your editor and comment out this line to match the following:
 
@@ -563,7 +565,7 @@ NOTE: If you use the default template technique, you will not be able to use eit
 
 IMPORTANT: Make sure that you do not skip the following section before continuing to the next chapter 4 Basic CRUD.
 
-### Return To A Manually Specified Template ###
+#### Return To A Manually Specified Template
 
 In order to be able to use $c->forward and $c->detach later in the tutorial, you should remove the comment from the statement in sub list in lib/MyApp/Controller/Books.pm:
 
