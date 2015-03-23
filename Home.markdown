@@ -17,4 +17,4 @@ The same applies to Cutelyst too, except from the programming language (C++11) a
 ## Get Excited! ##
 
 * [Cutelyst Performance](CutelystPerformance)
-* [Cutelyst tutorial](Tutorial_01_Intro)
+* [Cutelyst Tutorial](Tutorial_01_Intro)
