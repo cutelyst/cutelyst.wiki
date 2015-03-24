@@ -21,14 +21,14 @@ NOTE: You can use any Qt and uWSGI on a supported OS and environment to run Cute
 
 #### Subjects covered by the tutorial include:
 
-A simple application that lists and adds books.
-How to write CRUD (Create, Read, Update, and Delete) operations in Cutelyst.
-Authentication ("auth").
-Role-based authorization ("authz").
-Attempts to provide an example showing current (0.5) Cutelyst practices.
-The use of Grantlee Template (Django).
-Useful techniques for troubleshooting and debugging Cutelyst applications.
-The use of SQLite as a database (with code also provided for MySQL and PostgreSQL).
+* A simple application that lists and adds books.
+* How to write CRUD (Create, Read, Update, and Delete) operations in Cutelyst.
+* Authentication ("auth").
+* Role-based authorization ("authz").
+* Attempts to provide an example showing current Cutelyst practices.
+* The use of Grantlee Template (Django).
+* Useful techniques for troubleshooting and debugging Cutelyst applications.
+* The use of SQLite as a database (with code also provided for MySQL and PostgreSQL).
 
 This tutorial makes the learning process its main priority. For example, the level of comments in the code found here would likely be considered excessive in a "normal project." Because of their contextual value, this tutorial will generally favor inline comments over a separate discussion in the text. It also deliberately tries to demonstrate multiple approaches to various features (in general, you should try to be as consistent as possible with your own production code).
 
