@@ -1,8 +1,8 @@
-# Cutelyst Performance #
+# Cutelyst Performance
 
-With the 0.3.0 release performance got highly improved, thanks to [valgrind](http://valgrind.org/) we were able to find which functions were taking to much time and make sure the _"Cutelyst overhead"_ was kept to a minimum, due to it's pluglable API the dispatcher class which is where most of Cutelyst processing happens can be replaced by a custom implementation which might better suit your needs.
+With the 0.3.0 release performance got highly improved, thanks to [valgrind](http://valgrind.org/) we were able to find which functions were taking too much time and make sure the _"Cutelyst overhead"_ was kept to a minimum, due to it's pluglable API the dispatcher class which is where most of Cutelyst processing happens can be replaced by a custom implementation which might better suit your needs.
 
-## Testing ##
+## Testing
 
 So far we don't have a comprehensive testing, only a simple _Hello World_ with no DB access and IO operations, the tests where:
 
