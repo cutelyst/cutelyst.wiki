@@ -37,10 +37,10 @@ Also note that enabling compiler optimization (O3) increases the performance by 
 * Number of pre-forked: 4
 * Weighttp options: -n 500000 -c 32 -t 4 "http://127.0.0.1:3000/"
 
->finished in 9 sec, 852 millisec and 553 microsec, 50748 req/s, 4063 kbyte/s
+>finished in 8 sec, 916 millisec and 620 microsec, 56075 req/s, 3997 kbyte/s
 >requests: 500000 total, 500000 started, 500000 done, 500000 succeeded, 0 failed, 0 errored
 >status codes: 500000 2xx, 0 3xx, 0 4xx, 0 5xx
->traffic: 41000000 bytes total, 29500000 bytes http, 11500000 bytes data
+>traffic: 36500000 bytes total, 29500000 bytes http, 7000000 bytes data
 
 ## Results with compiler optimizations disabled (Debug)
 
@@ -63,7 +63,7 @@ Also note that enabling compiler optimization (O3) increases the performance by 
 * Number of pre-forked: 8
 * Weighttp options: -n 500000 -c 32 -t 4 "http://127.0.0.1:3000/"
 
->finished in 13 sec, 991 millisec and 369 microsec, 35736 req/s, 2861 kbyte/s
+>finished in 12 sec, 784 millisec and 477 microsec, 39109 req/s, 2788 kbyte/s
 >requests: 500000 total, 500000 started, 500000 done, 500000 succeeded, 0 failed, 0 errored
 >status codes: 500000 2xx, 0 3xx, 0 4xx, 0 5xx
->traffic: 41000000 bytes total, 29500000 bytes http, 11500000 bytes data
+>traffic: 36500000 bytes total, 29500000 bytes http, 7000000 bytes data
