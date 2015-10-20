@@ -22,6 +22,13 @@ The following packages are needed for Cutelyst to build:
 
 At the moment _libgrantlee-dev_ is build for Qt4 which is incompatible with Cutelyst that requires Qt5, so checkout their web site to build and install before attempting to compile Cutelyst so the proper integration plugin can be built.
 
+## Dependencies on Ubuntu ##
+* Tested on Ubuntu Desktop  14.04.3 LTS 64-bit.
+
+The following packages are needed for Cutelyst to build:
+
+`sudo apt-get install git cmake g++ qtbase5-dev clearsilver-dev uuid-dev libcap-dev libzmq-dev` 
+
 ## Dependencies on Arch Linux and derivatives ##
 
 There is a [PKGBUILD](http://aur.archlinux.org/packages/cutelyst) in the AUR; using it is strongly encouraged. If you want to compile yourself, the following dependencies are needed:
