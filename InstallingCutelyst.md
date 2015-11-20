@@ -45,7 +45,9 @@ For the Clearsilver templating engine:
 
 ## Dependencies on openSUSE and derivates ##
 
-There are pre-compiled pacakges available in the [openSUSE Build Service](http://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst/). If you want to compile yourself, the following dependencies are needed:
+There are pre-compiled packages available in the [openSUSE Build Service](https://software.opensuse.org/package/cutelyst). If you want to compile yourself, the following dependencies are needed:
+
+_Cutelyst 0.10 depends on Qt 5.4, newer cutelyst releases depend on Qt 5.5. For older openSUSE releases you can get current Qt versions in the [KDE:Qt5 OBS project](http://download.opensuse.org/repositories/KDE:/Qt5/)._
 
 `zypper in libQt5Core-devel libQt5Network-devel libuuid-devel libopenssl-devel pcre-devel libcap-devel uwsgi git cmake gcc-c++`
 
