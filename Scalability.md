@@ -21,7 +21,7 @@ Consider Cutelyst in C++ and Catalyst in Perl, each Catalyst process used to tak
 
 And this brought me to my ultimate conclusion that scalability for those that promote async programming is all about RAM. Since most other popular web programming languages are also used to eat a lot of RAM. Now with async you can have a single process which isn't small but can handle more requests because it doesn't goes to sleep waiting for an external response.
 
-Now because we use less RAM it doesn't mean async programming is bad, launching 1000 of Cutelyst process will likely eat 1.5GB which is good amount if you have some cheap cloud provider, and yet you can end up having 1000 process in sleep state doing nothing but waiting for a service to reply. An alternative is using threads, as they don't suffer from the memory copy on fork, they will eat around ~300MB but there is also an extra work to make sure things are thread safe. Still this is why Cutelyst does support async, tho at the moment I'm experiment on a flexible API to easy the work.
+Now because we use less RAM it doesn't mean async programming is bad, launching 1000 of Cutelyst process will likely eat 1.5GB which is good amount if you have some cheap cloud provider, and yet you can end up having 1000 process in sleep state doing nothing but waiting for a service to reply. An alternative is using threads, as they don't suffer from the memory copy on fork, they will eat around ~300MB but there is also an extra work to make sure things are thread safe. Still this is why Cutelyst does support async, tho at the moment I'm experimenting on a flexible API to easy the work.
 
 Now, scalabilty isn't RAM usage, as you can see, but it's closely related.
 
