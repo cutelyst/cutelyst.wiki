@@ -2,7 +2,7 @@
 
 From the wikipedia: "Scalability is the capability of a system, network, or process to handle a growing amount of work, or its potential to be enlarged in order to accommodate that growth."
 
-It took me quite some time to better understand the real meaning of the 'Scalability', to be more precise the non-blocking/asyncronous hype. So I gather up some points and conclusions I made and how Cutelyst relates/handles this.
+It took me quite some time to better understand the real meaning of the 'Scalability', or to be more precise the non-blocking/asyncronous hype. So I gather up some points and conclusions I made and how Cutelyst relates/handles this.
 
 First performance, scalability is not performance alone, but it's undeniable that something that runs faster can handle more work, when you talk about a blocking architecture you can reach a limit where your process is fast enough but it has to wait a long period for the reply of an external service. This is where the Async dudes say their approach is much better, because while the process is waiting it can do other stuff.
 
