@@ -8,7 +8,7 @@ First performance, scalability is not performance alone, but it's undeniable tha
 
 Indeed async programming can allow that to happen but it's important to note some drawbacks with that:
 * Code is generally more complex, with nice helpers it can almost look the same but not every framework/language has a nice way to deal with this.
-* Code that is CPU bound will run slower, some will argue that it won't but now that you don't use the Operating System scheduler to switch between request and instead has the event loop to call the functions it will be a bit slower due increased switching complexity and increased function calls, but this is indeed a minor point. Cutelyst gets a ~5% req/s loss in async mode.
+* Code that is CPU bound will run slower, some will argue that it won't but now that you don't use the Operating System scheduler to switch between request and instead has the event loop to call the functions it will be a bit slower due increased switching complexity and increased function calls, but this is indeed a minor point. Cutelyst gets a ~5-10% req/s loss in async mode.
 
 Still I wasn't much convinced of the benefits of async, but it was because I never accounted about a key thing, the reason async can eventually handle more traffic is just because to handle a second simultaneous request you would need a second process, and well that's expensive.
 
