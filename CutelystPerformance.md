@@ -2,7 +2,7 @@
 
 With the 0.3.0 release performance got highly improved, thanks to [valgrind](http://valgrind.org/) we were able to find which functions were taking too much time and make sure the _"Cutelyst overhead"_ was kept to a minimum, due to it's pluglable API the dispatcher class which is where most of Cutelyst processing happens can be replaced by a custom implementation which might better suit your needs.
 
-TODO: Test with QT_NO_GLIB=1 on Qt5.7 which uses pool() instead select() and possibly avoids the of glib event loop "overhead"
+TODO: Test with QT_NO_GLIB=1 on Qt5.7 which uses poll() instead select() and possibly avoids the of glib event loop "overhead"
 
 ## Testing
 
