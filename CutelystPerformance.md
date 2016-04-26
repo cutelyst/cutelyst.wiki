@@ -6,7 +6,9 @@ TODO: Test with QT_NO_GLIB=1 on Qt5.7 which uses poll() instead select() and pos
 
 ## Testing
 
-So far we don't have a comprehensive testing, only a simple _Hello World_ with no DB access and IO operations, the tests where:
+We will be on TechEmpower frameworks benchmarks round #14 [Pull Request](https://github.com/TechEmpower/FrameworkBenchmarks/pull/2011).
+
+Here is not a comprehensive testing, only a simple _Hello World_ with no DB access and IO operations, the tests where:
 
 1. Receive request from uWSGI
 2. Fill our Cutelyst::Request class
