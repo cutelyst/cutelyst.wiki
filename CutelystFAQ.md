@@ -2,7 +2,7 @@
 
 ## Why write yet another web framework? ##
 
-Developing any kind of software must fun and easy to maintain, most developers can get their job done faster when they are familiar with the tools they are using. Being able to easily use gdb to debug my application instead of loosing hair trying to understand odd stack traces is a big plus.
+Developing any kind of software must be fun and easy to maintain, most developers can get their job done faster when they are familiar with the tools they are using. Being able to easily use gdb to debug my applications instead of loosing hair trying to understand odd stack traces is a big plus.
 
 ## Why use C++/Qt? ##
 
