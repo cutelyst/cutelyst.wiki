@@ -6,7 +6,7 @@ Developing any kind of software must be fun and easy to maintain, most developer
 
 ## Why use C++/Qt? ##
 
-Again being able to use something I use everyday (writing desktop apps) helps me to write code faster, for those that aren't familiar with Qt might think it's only for GUI applications but QtCore, QtNetwork and some other usefull modules don't need any GUI code.
+Again being able to use something I use everyday (writing desktop apps) helps me to write code faster, for those that aren't familiar with Qt might think it's only for GUI applications but QtCore, QtNetwork and some other useful modules don't include any GUI code.
 
 ## There is Wt, treefrog, tufao... why not contribute? ##
 
