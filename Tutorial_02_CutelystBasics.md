@@ -82,6 +82,12 @@ Note: The "-r" argument enables reloading when you have rebuild your code change
     | /    | /index       |
     .------+--------------.
 
+Note that you will only get these nice tables in debug mode if you enable the logging category. Open your application cpp file that contains the init member and add:
+
+`QLoggingCategory::setFilterRules(QLatin1String("cutelyst.*.debug=true"));`
+
+By default debugging is disabled in the Engine.
+
 Point your web browser to http://localhost:3000 (substituting a different hostname or IP address as appropriate) and you should be greeted by the Cutelyst welcome screen (if you get some other welcome screen or an "Index" screen, you probably forgot to specify port 3000 in your URL). Information similar to the following should be appended to the logging output of the development server:
 
     cutelyst.dispatcher[debug] Path is "/"
