@@ -59,7 +59,7 @@ Though it's too early for any significant celebration, we almost have a function
 
 Run the following command to start up the built-in development web server:
 
-Note: The "-r" argument enables reloading when you have rebuild your code changes so you don't have to stop and start the server when you update code. Most of the rest of the tutorial will assume that you are using "-r" when you start the development server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
+>Note: The "-r" argument enables reloading when you have rebuilt your code so you don't have to stop and start the server every time you make a change and rebuild. Most of the rest of the tutorial will assume that you are using "-r" when you start the development server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
 
     $ cutelyst --server -r
     cutelyst.uwsgi[debug] Cutelyst loading application: /home/daniel/code/Hello/build/src/libHello.so
@@ -82,11 +82,20 @@ Note: The "-r" argument enables reloading when you have rebuild your code change
     | /    | /index       |
     .------+--------------.
 
-Note that you will only get these nice tables in debug mode if you enable the logging category. Open your application cpp file that contains the init member and add:
+>Note that you will only get these nice tables if using cutelyst helper with --restart option, for performance reasons you should disable all logging in production and it is disabled by default.
+
+You can enable it permanently by writting the following to your application cpp file that contains the init member and add:
 
 `QLoggingCategory::setFilterRules(QLatin1String("cutelyst.*.debug=true"));`
 
-By default debugging is disabled in the Engine.
+Or temporally by:
+
+`export QT_LOGGING_RULES=cutelyst.*.debug=true`
+
+Or to a config file passed with --init on uwsgi:
+
+    [Rules]
+    cutelyst.*.debug=true
 
 Point your web browser to http://localhost:3000 (substituting a different hostname or IP address as appropriate) and you should be greeted by the Cutelyst welcome screen (if you get some other welcome screen or an "Index" screen, you probably forgot to specify port 3000 in your URL). Information similar to the following should be appended to the logging output of the development server:
 
