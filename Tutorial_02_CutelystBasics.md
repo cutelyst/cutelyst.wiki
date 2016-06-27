@@ -115,7 +115,7 @@ class Root : public Controller
 {
     ...
     // Root.h
-    C_ATTR(index, :Path :Args(0))
+    C_ATTR(index, :Path :AutoArgs)
     void index(Context *c);
     ...
 };
@@ -133,9 +133,9 @@ The "c" here refers to the Cutelyst context, which is used to access the Cutelys
 
 c->response()->body() sets the HTTP response (see Cutelyst::Response), while c->welcomeMessage() is a special method that returns the welcome message that you saw in your browser.
 
-The ":Path :Args(0)" in the C_ATTR macro are attributes which determine which URLs will be dispatched to this method.
+The ":Path :AutoArgs" in the C_ATTR macro are attributes which determine which URLs will be dispatched to this method.
 
-Some MVC frameworks handle dispatching in a central place. Cutelyst, by policy, prefers to handle URL dispatching with attributes on controller methods. There is a lot of flexibility in specifying which URLs to match. This particular method will match all URLs, because it doesn't specify the path (nothing comes after "Path"), but will only accept a URL without any args because of the ":Args(0)".
+Some MVC frameworks handle dispatching in a central place. Cutelyst, by policy, prefers to handle URL dispatching with attributes on controller methods. There is a lot of flexibility in specifying which URLs to match. This particular method will match all URLs, because it doesn't specify the path (nothing comes after "Path"), but will only accept a URL without any args because of the ":AutoArgs" will count how many QString parameters exist in the method's signature.
 
 The default is to map URLs to controller names, it is simple to create hierarchical structures in Cutelyst by using the C_NAMESPACE macro.
 
@@ -145,7 +145,7 @@ While you leave the cutelyst --server -r command running the development server 
 class Root : public Controller
 {
     ...
-    C_ATTR(hello, :Global)
+    C_ATTR(hello, :Global :AutoArgs)
     void hello(Context *c) {
         c->response()->body() = "Hello, World!";
     }
@@ -181,12 +181,12 @@ To create a Grantlee view, add to src/hello.cpp:
 
 ```c++
 ....
-#include <Cutelyst/Plugins/viewengine.h>
+#include <Cutelyst/Plugins/View/Grantlee/grantleeview.h>
 ....
 bool Hello::init()
 {
     ....
-    registerView(new ViewEngine("Grantlee"));
+    new GrantleeView(this);
     ....
 }
 ```
@@ -207,7 +207,7 @@ Change the hello method in src/root.h to the following:
 ```c++
 C_ATTR(hello, :Global)
 void hello(Context *c) {
-    c->stash()["template"] = "hello.html";
+    c->setStash("template", "hello.html");
 }
 ```
 
