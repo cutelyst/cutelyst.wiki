@@ -17,11 +17,11 @@ Thinking about this I could not come to a different conclusion than that you can
 
 And yet you will find many people that argue that you can't say a programming language scales better than others, but in my opinion they are wrong.
 
-Consider Cutelyst in C++ and Catalyst in Perl, each Catalyst process used to take around ~45MB for each process, while Cutelyst with same feature set and a source code quite the same uses ~1.5MB, what's the difference? The language. Why Cutelyst or even C++ scales better? Because you can have around 20 more process where Catalyst with Perl you could have only one.
+Consider Cutelyst in C++ and Catalyst in Perl, each Catalyst process used to take around ~45MB for each process, while Cutelyst-WSGI with same feature set and a source code quite the same uses ~700KB (or ~1.5MB with uWSGI), what's the difference? The language. Why Cutelyst or even C++ scales better? Because you can have around 50 (or 20 with uWSGI) more process where Catalyst with Perl you could have only one.
 
 And this brought me to my ultimate conclusion that scalability for those that promote async programming is all about RAM. Since most other popular web programming languages are also used to eat a lot of RAM. Now with async you can have a single process which isn't small but can handle more requests because it doesn't goes to sleep waiting for an external response.
 
-Now because we use less RAM it doesn't mean async programming is bad, launching 1000 of Cutelyst process will likely eat 1.5GB which is good amount if you have some cheap cloud provider, and yet you can end up having 1000 process in sleep state doing nothing but waiting for a service to reply. An alternative is using threads, as they don't suffer from the memory copy on fork, they will eat around ~300MB but there is also an extra work to make sure things are thread safe. Still this is why Cutelyst does support async, tho at the moment I'm experimenting on a flexible API to easy the work.
+Now because we use less RAM it doesn't mean async programming is bad, launching 1000 of Cutelyst-WSGI process will likely eat 300MB (or 1.5GB with uWSGI) which is good amount if you have some cheap cloud provider, and yet you can end up having 1000 process in sleep state doing nothing but waiting for a service to reply. An alternative is using threads, as they don't suffer from the memory copy on fork, they will eat around ~70MB (or ~300MB with uWSGI) but there is also an extra work to make sure things are thread safe. Still this is why Cutelyst does support async, tho at the moment I'm experimenting on a flexible API to easy the work.
 
 Now, scalabilty isn't RAM usage, as you can see, but it's closely related.
 
