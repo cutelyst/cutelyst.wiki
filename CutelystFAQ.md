@@ -14,7 +14,7 @@ Each framework has it's own advantages/disavantages, I think the main reason to 
 
 ## Did you write a yet another HTTP server? ##
 
-Yes and No. At the beginning of the project it was the easiest thing to do, as with Catalyst, Cutelyst is very modular and can be plugged with any HTTP engine, so far if you want Cutelyst in production you want to use uWSGI engine which has full support to HTTP (plus other protocols such as FastCGI and binary uWSGI). But you can try the incomplete internal server.*
+Yes. At the beginning of the project it was the easiest thing to do, as with Catalyst, Cutelyst is very modular and can be plugged with any HTTP engine, so far if you want Cutelyst in production you want to use uWSGI engine which has full support to HTTP (plus other protocols such as FastCGI and binary uWSGI). But when writing benchmarks for the TechEmpower suite it felt like uWSGI was limiting us, so a Cutelyst WSGI exists now which is async, can be embedded into your executable, uses way less memory and supports HTTP Pipelining and Keep-Alive which uWSGI does not (as of 2.0.x version).
 
 ## Do I need to write HTML code in C/C++? ##
 
@@ -24,7 +24,7 @@ Yes and No. The flexibility of Cutelyst allows for any kind of View, currently w
 
 Measuring performance is very hard to do it right, my old Perl Catalyst Applications now use 1/8 of RAM and are taking 2ms vs 18ms to handle requests, a similar result was done when comparing to a Django application. Since the application footprint is generally much smaller you can put your templates inside your binary and/or cache them in RAM, static content could also go to RAM if you have more free.
 
-This also means that you can make uWSGI spawn lots more workers.
+This also means that you can spawn lots more workers (be it threads or process).
 
 A simple hello world application with uWSGI engine with 4 pre-forked process on an Intel Core2Due 2.4 Ghz can deliver more than 12.000 requests per second without _keep-alive_ measured by weighttp (-c 32 and -t 8) on the same machine. More on [Cutelyst Performance](CutelystPerformance).
 
