@@ -6,17 +6,17 @@ TODO: Test with QT_NO_GLIB=1 on Qt5.7 which uses poll() instead select() and pos
 
 ## Testing
 
-We will be on TechEmpower frameworks benchmarks round #14 [Pull Request](https://github.com/TechEmpower/FrameworkBenchmarks/pull/2011).
+We will be on [TechEmpower](https://www.techempower.com/benchmarks/) frameworks benchmarks round #13.
 
-Here is not a comprehensive testing, only a simple _Hello World_ with no DB access and IO operations, the tests where:
+Here is not a comprehensive testing, only a simple _Hello World_ with no DB access and IO operations, it's also important to note that uWSGI http protocol (as of v2) **doesn't** support Keep-Alive which means we are also getting a limit by the TCP stack, and the benchmark tool was disputing CPU with the framework, the tests where:
 
 1. Receive request from uWSGI
 2. Fill our Cutelyst::Request class
 3. Dispatch - find an action in the application that matches the URI
 4. Process - write "Hello World" to the body
-4. Respond to the client
+5. Respond to the client
 
-* Using Cutelyst 0.10.0 on Qt 5.4.1
+> Using Cutelyst 0.10.0 on Qt 5.4.1
 
 Also note that enabling compiler optimization (O3) increases the performance by 10-20%.
 
