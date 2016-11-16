@@ -1,12 +1,13 @@
 # Cutelyst Performance
 
-With the 0.3.0 release performance got highly improved, thanks to [valgrind](http://valgrind.org/) we were able to find which functions were taking too much time and make sure the _"Cutelyst overhead"_ was kept to a minimum, due to it's pluglable API the dispatcher class which is where most of Cutelyst processing happens can be replaced by a custom implementation which might better suit your needs.
+After Cutelyst got somehow functional performance became one of the top priorities of this project, thanks to tools such [valgrind](http://valgrind.org/) we were able to find which functions were taking too much time and make sure the _"Cutelyst overhead"_ was kept to a minimum, due to it's pluglable API the dispatcher class which is where most of Cutelyst processing happens can be replaced by a custom implementation which might better suit your needs.
 
-TODO: Test with QT_NO_GLIB=1 on Qt5.7 which uses poll() instead select() and possibly avoids the of glib event loop "overhead"
+## TechEmpower benchmarks (compares with other frameworks)
 
-## Testing
+http://www.techempower.com/benchmarks/#section=data-r13
+> The Cutelyst-thread tests were segfaulting but the fix couldn't get in time, so result will be better on round 14
 
-We will be on [TechEmpower](https://www.techempower.com/benchmarks/) frameworks benchmarks round #13.
+## Local Testing
 
 Here is not a comprehensive testing, only a simple _Hello World_ with no DB access and IO operations, it's also important to note that uWSGI http protocol (as of v2) **doesn't** support Keep-Alive which means we are also getting a limit by the TCP stack, and the benchmark tool was disputing CPU with the framework, the tests where:
 
