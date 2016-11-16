@@ -22,6 +22,10 @@ Yes and No. The flexibility of Cutelyst allows for any kind of View, currently w
 
 ## How well it performs? ##
 
+Check TechEmpower round #13 benchmarks, to see how well it compares to other framworks:
+
+https://www.techempower.com/benchmarks/#section=data-r13
+
 Measuring performance is very hard to do it right, my old Perl Catalyst Applications now use 1/8 of RAM and are taking 2ms vs 18ms to handle requests, a similar result was done when comparing to a Django application. Since the application footprint is generally much smaller you can put your templates inside your binary and/or cache them in RAM, static content could also go to RAM if you have more free.
 
 This also means that you can spawn lots more workers (be it threads or process).
