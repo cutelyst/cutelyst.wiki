@@ -334,6 +334,7 @@ void Books::list(Context *c)
 +     if (query.exec()) {
 +         c->setStash("books", Sql::queryToHashList(query));
 +     }
+-     c->setStash("books", "");
 }
 ```
 
