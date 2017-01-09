@@ -36,7 +36,7 @@ void Books::url_create(Context *c, const QString &title, const QString &rating, 
     // as QStrings.  The args are separated  by the '/' char on the URL.
 
     // Insert the book into it's table
-    QSqlQuery query = CPreparedSqlQuery("INSERT INTO book (title, rating) VALUES (:title, :rating)");
+    QSqlQuery query = CPreparedSqlQueryThreadForDB("INSERT INTO book (title, rating) VALUES (:title, :rating)", "MyDB");
     query.bindValue(":title", title);
     query.bindValue(":rating", rating);
     int bookId = 0;
@@ -44,7 +44,7 @@ void Books::url_create(Context *c, const QString &title, const QString &rating, 
     if (query.exec()) {
         bookId = query.lastInsertId().toInt();
 
-        query = CPreparedSqlQuery("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)");
+        query = CPreparedSqlQueryThreadForDB("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)", "MyDB");
         query.bindValue(":book_id", bookId);
         query.bindValue(":author_id", authorId);
         if (query.exec()) {
@@ -68,7 +68,7 @@ void Books::url_create(Context *c, const QString &title, const QString &rating, 
                });
 
     // Disable caching for this page
-    c->response()->headers().setHeader("Cache-Control", "no-cache");
+    c->response()->setHeader("Cache-Control", "no-cache");
 }
 ```
 
