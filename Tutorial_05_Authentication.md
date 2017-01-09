@@ -77,7 +77,7 @@ class AuthStoreSql : public AuthenticationStore
 public:
     explicit AuthStoreSql(QObject *parent = 0);
 
-    virtual AuthenticationUser findUser(Context *ctx, const CStringHash &userinfo);
+    virtual AuthenticationUser findUser(Context *c, const CStringHash &userinfo);
 
 private:
     QString m_idField;
@@ -88,6 +88,8 @@ private:
 And src/authstore.sql:
 ```c++
 #include "authstoresql.h"
+
+#include <Cutelyst/Plugins/Utils/Sql>
 
 #include <QSqlQuery>
 #include <QSqlRecord>
@@ -103,11 +105,8 @@ AuthenticationUser AuthStoreSql::findUser(Context *c, const CStringHash &userinf
 {
     QString id = userinfo[m_idField];
 
-    QSqlQuery query;
-    query.prepare("SELECT * FROM users WHERE username = :username");
+    QSqlQuery query = CPreparedSqlQueryThreadForDB("SELECT * FROM users WHERE username = :username", "MyDB");
     query.bindValue(":username", id);
-    query.exec();
-    qDebug() << query.executedQuery() <<  query.size();
     if (query.exec() && query.next()) {
         QVariant userId = query.value("id");
         qDebug() << "FOUND USER -> " << userId.toInt();
@@ -146,17 +145,15 @@ Edit src/myapp.cpp and update it as follows:
 bool MyApp::init()
 {
     ...
-    registerPlugin(new Session(this));
+    new Session(this);
 
-    Authentication *auth = new Authentication(this);
-    CredentialPassword *credential = new CredentialPassword;
+    auto auth = new Authentication(this);
+    auto credential = new CredentialPassword;
     credential->setPasswordType(CredentialPassword::Clear);
     
     auth->addRealm(new AuthStoreSql, credential);
-    registerPlugin(auth);
     ...
 }
-
 ```
 
 The Authentication plugin supports Authentication while the Session plugins are required to maintain state across multiple HTTP requests.
@@ -181,12 +178,10 @@ void Login::index(Context *c)
     QString username = c->request()->param("username");
     QString password = c->request()->param("password");
 
-    Authentication *auth = c->plugin<Authentication*>();
-
     // If the username and password values were found in form
     if (!username.isNull() && !password.isNull()) {
         // Attempt to log the user in
-        if (auth->authenticate(c, { {"username", username}, {"password", password} })) {
+        if (Authentication::authenticate(c, { {"username", username}, {"password", password} })) {
             // If successful, then let them use the application
             c->response()->redirect(c->uriFor(c->controller("Books")->actionFor("list")));
             return;
@@ -194,7 +189,7 @@ void Login::index(Context *c)
             // Set an error message
             c->stash()["error_msg"] = "Bad username or password.";
         }
-    } else if (!auth->userExists(c)) {
+    } else if (!Authentication::userExists(c)) {
         // Set an error message
         c->stash()["error_msg"] = "Empty username or password.";
     }
@@ -217,11 +212,8 @@ Next, update the corresponding method in src/logout.cpp to match:
 
 void Logout::index(Context *c)
 {
-    // Retrieve the authentication plugin
-    Authentication *auth = c->plugin<Authentication*>();
-    
     // Clear the user's state
-    auth->logout(c);
+    Authentication::logout(c);
     
     // Send the user to the starting point
     c->response()->redirect(c->uriFor("/"));
@@ -238,13 +230,13 @@ Edit src/myapp.cpp and update it as follows:
 bool MyApp::init()
 {
     ...
-    registerController(new Login);
-    registerController(new Logout);
+    new Login(this);
+    new Logout(this);
     ...
 }
 ```
 
-#### Add a Login Form TT Template Page
+#### Add a Login Form Template Page
 
 Create a login form by opening root/src/login.html and inserting:
 
@@ -299,11 +291,8 @@ bool Root::Auto(Context *c)
         return true;
     }
 
-    // Retrieve the authentication plugin
-    Authentication *auth = c->plugin<Authentication*>();
-
     // If a user doesn't exist, force login
-    if (!auth->userExists(c)) {
+    if (!Authentication::userExists(c)) {
         // Dump a log message to the development server debug output
         qDebug("***Root::Auto User not found, forwarding to /login");
 
