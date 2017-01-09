@@ -17,7 +17,7 @@ Although the primary target of the tutorial is users new to the Cutelyst framewo
 
 These reference implementations are provided so that when you follow the tutorial, you can use the code to ensure that your system is set up correctly,  and that you have not inadvertently made any typographic errors, or accidentally skipped part of the tutorial.
 
-NOTE: You can use any Qt and uWSGI on a supported OS and environment to run Cutelyst. It should make little or no difference to Cutelyst's operation, but this tutorial has been written using the Debian-based Tanglu OS.
+NOTE: Cutelyst can run on any OS supported by Qt, you only need to pay attention to minimum Qt version required. It should make little or no difference to Cutelyst's operation, but this tutorial has been written using the Debian-based Tanglu OS.
 
 #### Subjects covered by the tutorial include:
 
@@ -38,12 +38,13 @@ Furthermore, this tutorial tries to minimize the number of controllers, template
 
 This tutorial was built using the following resources. Please note that you may need to make adjustments for different environments and versions:
 
-* Tanglu 2 (Bartholomea)
-* Cytelyst v0.7.0
-* Qt v5.3
+* Tanglu 4
+* Cytelyst 1.2.0
+* Qt 5.6
 * Grantlee v5.0
-* uWSGI v2.0.1
 * SQLite 3
+
+> uWSGI can also be used by simply replacing `cutelyst-wsgi` with `uwsgi`, Cutelyst-wsgi supports only HTTP at the moment (but faster, using less memory, and with HTTP keep-alive and pipelineing), which is enough for development and deployment on embedded hardware, newer releases will get support for FastCGI and uwsgi protocols. 
 
 ### DATABASES
 
