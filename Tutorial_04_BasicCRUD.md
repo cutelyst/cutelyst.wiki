@@ -22,7 +22,7 @@ public:
     /**
      * Create a book with the supplied title, rating, and author
      */
-    C_ATTR(url_create, :Local)
+    C_ATTR(url_create, :Local :Args(3))
     void url_create(Context *c, const QString &title, const QString &rating, const QString &authorId);
 ```
 
@@ -36,8 +36,7 @@ void Books::url_create(Context *c, const QString &title, const QString &rating, 
     // as QStrings.  The args are separated  by the '/' char on the URL.
 
     // Insert the book into it's table
-    QSqlQuery query;
-    query.prepare("INSERT INTO book (title, rating) VALUES (:title, :rating)");
+    QSqlQuery query = CPreparedSqlQuery("INSERT INTO book (title, rating) VALUES (:title, :rating)");
     query.bindValue(":title", title);
     query.bindValue(":rating", rating);
     int bookId = 0;
@@ -45,7 +44,7 @@ void Books::url_create(Context *c, const QString &title, const QString &rating, 
     if (query.exec()) {
         bookId = query.lastInsertId().toInt();
 
-        query.prepare("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)");
+        query = CPreparedSqlQuery("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)");
         query.bindValue(":book_id", bookId);
         query.bindValue(":author_id", authorId);
         if (query.exec()) {
@@ -89,10 +88,8 @@ Edit root/src/books/create_done.html and then enter:
 
 Try the 'url_create' Feature
 
-Make sure the development server is running with the "-r" restart option and that you rebuild the application with make:
-```bash
-$ cutelyst --server -r
-```
+Make sure the development server is running with the "-r" restart option and that you rebuild the application with make.
+
 Note that new path for /books/url_create appears in the startup debug output.
 
 Next, use your browser to enter the following URL:
@@ -107,7 +104,7 @@ If you then click the "Return to list" link, you should find that there are now 
 Although the example above uses the same Local action type for the method that we saw in the previous chapter of the tutorial, there is an alternate approach that allows us to be more specific while also paving the way for more advanced capabilities. Change the method declaration for url_create in src/books.h you entered above to match the following:
 
 ```diff
--    C_ATTR(url_create, :Local)
+-    C_ATTR(url_create, :Local :Args(3))
 +    C_ATTR(url_create, :Chained("/") :PathPart("books/url_create") :Args(3))
 ```
 
@@ -115,15 +112,15 @@ This converts the method to take advantage of the Chained action/dispatch type. 
 
 * Beginning
  * Use **:Chained("/")** to start a chain
- * Get arguments through CaptureArgs()
+ * Get arguments through CaptureArgs() or AutoCaptureArgs
  * Specify the path to match with PathPart()
 * Middle
  * Link to previous part of the chain with :Chained("_name_")
- * Get arguments through CaptureArgs()
+ * Get arguments through CaptureArgs() or AutoCaptureArgs
  * Specify the path to match with PathPart()
 * End
  * Link to previous part of the chain with :Chained("_name_")
- * Do NOT get arguments through "CaptureArgs()," use "Args()" instead to end a chain
+ * Do NOT get arguments through "CaptureArgs()," use "Args()" or AutoArgs instead to end a chain
  * Specify the path to match with PathPart()
 
 In our url_create method above, we have combined all three parts into a single method: :Chained("/") to start the chain, :PathPart("books/url_create") to specify the base URL to match, and :Args(3) to capture exactly three arguments and to end the chain.
@@ -132,7 +129,7 @@ As we will see shortly, a chain can consist of as many "links" as you wish, with
 
 #### Try the Chained Action
 
-If you look back at the development server startup logs from your initial version of the url_create method (the one using the :Local attribute), you will notice that it produced output similar to the following:
+If you look back at the application server startup logs from your initial version of the url_create method (the one using the :Local attribute), you will notice that it produced output similar to the following:
 ```
 Loaded Path actions:
 .-----------------------+-------------------.
@@ -145,7 +142,7 @@ Loaded Path actions:
 | /books/url_create/... | /books/url_create |
 .-----------------------+-------------------.
 ```
-When the development server restarts after our conversion to Chained dispatch, the debug output should change to something along the lines of the following:
+When the application server restarts after our conversion to Chained dispatch, the debug output should change to something along the lines of the following:
 ```
 Loaded Path actions:
 .-----------------+--------------.
@@ -293,8 +290,7 @@ void Books::form_create_do(Context *c)
     QString authorId = c->request()->param("author_id", "1");
 
     // Insert the book into it's table
-    QSqlQuery query;
-    query.prepare("INSERT INTO book (title, rating) VALUES (:title, :rating)");
+    QSqlQuery query = CPreparedSqlQuery("INSERT INTO book (title, rating) VALUES (:title, :rating)");
     query.bindValue(":title", title);
     query.bindValue(":rating", rating);
     int bookId = 0;
@@ -302,7 +298,7 @@ void Books::form_create_do(Context *c)
     if (query.exec()) {
         bookId = query.lastInsertId().toInt();
 
-        query.prepare("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)");
+        query = CPreparedSqlQuery("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)");
         query.bindValue(":book_id", bookId);
         query.bindValue(":author_id", authorId);
         if (query.exec()) {
@@ -402,11 +398,10 @@ public:
 void Books::object(Context *c, const QString &id)
 {
     // Find the object on the database
-    QSqlQuery query;
-    query.prepare("SELECT * FROM book WHERE id = :id");
+    QSqlQuery query = CPreparedSqlQuery("SELECT * FROM book WHERE id = :id");
     query.bindValue(":id", id);
     if (query.exec()) {
-        c->stash()["object"] = MyApp::sqlQueryToStash(&query, true);
+        c->stash()["object"] = Sql::queryToHashObject(query, true);
     } else {
         // You would probably want to do something like this in a real app:
         // c->detach("/error_404");
@@ -440,8 +435,7 @@ void Books::delete_obj(Context *c)
     QVariantHash book = c->stash()["object"].toHash();
 
     // Delete the object on the database
-    QSqlQuery query;
-    query.prepare("DELETE CASCADE FROM book WHERE id = :id");
+    QSqlQuery query = CPreparedSqlQuery("DELETE CASCADE FROM book WHERE id = :id");
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
@@ -500,8 +494,7 @@ void Books::delete_obj(Context *c)
     QVariantHash book = c->stash()["object"].toHash();
 
     // Delete the object on the database
-    QSqlQuery query;
-    query.prepare("DELETE FROM book WHERE id = :id");
+    QSqlQuery query = CPreparedSqlQuery("DELETE FROM book WHERE id = :id");
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
@@ -513,7 +506,7 @@ void Books::delete_obj(Context *c)
 
     // Redirect the user back to the list page. Note the use
     // of actionFor as earlier in this section (BasicCRUD)
-    c->response()->redirect(c->uriFor(actionFor("list")));
+    c->response()->redirect(c->uriFor(CActionFor("list")));
 }
 ```
 
@@ -532,8 +525,7 @@ void Books::delete_obj(Context *c)
     QString statusMsg;
 
     // Delete the object on the database
-    QSqlQuery query;
-    query.prepare("DELETE FROM book WHERE id = :id");
+    QSqlQuery query = CPreparedSqlQuery("DELETE FROM book WHERE id = :id");
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
