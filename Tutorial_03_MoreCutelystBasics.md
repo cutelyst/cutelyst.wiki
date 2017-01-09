@@ -309,7 +309,7 @@ public:
 ...
 bool MyApp::postFork()
 {
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", Sql::databaseNameThread("MyApp"));
+    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", Sql::databaseNameThread("MyDB"));
     db.setDatabaseName("myapp.db");
     db.setConnectOptions("foreign_keys = ON");
     if (!db.open()) {
@@ -327,13 +327,12 @@ For the time being QtSql (5.4) or more specifically QSqlQuery doesn't provide an
 Open src/books.cpp and add the code to fetch the list of books:
 ```diff
 + #include <QtSql>
-+ #include "myapp.h"
 + #include <Cutelyst/Plugins/Utils/Sql>
 void Books::list(Context *c)
 {
-+     QSqlQuery query = CPreparedSqlQuery("SELECT * FROM book");
++     QSqlQuery query = CPreparedSqlQueryThreadForDB("SELECT * FROM book", "MyDB");
 +     if (query.exec()) {
-+         c->setStash("books", Sqk::queryToHashList(query));
++         c->setStash("books", Sql::queryToHashList(query));
 +     }
 }
 ```
