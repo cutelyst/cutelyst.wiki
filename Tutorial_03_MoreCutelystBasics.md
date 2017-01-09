@@ -33,9 +33,9 @@ This creates a similar skeletal structure to what we saw in Chapter 2 of the tut
 Take a look at the file src/myapp.cpp that the helper created above. By default, Cutelyst enables one plugin:
 
 Cutelyst::StaticSimple
-StaticSimple provides an easy way to serve static content, such as images and CSS files, from the development server.
+StaticSimple provides an easy way to serve static content, such as images and CSS files, from within your application, it's much better to use cutelyst-wsgi (or uwsgi) --static-map or serve them with your front web server.
 
-Make sure when adding new plugins register them with Application::registerPlugin() as well as adding it's new dependency within the CMakeLists.txt file.
+Make sure when adding new plugins passes the Cutelyst::Application as their parent so they get automatically registered, as well as adding it's new dependency within the CMakeLists.txt file.
 
 ### CREATE A CUTELYST CONTROLLER
 
@@ -58,7 +58,7 @@ To register add to your src/myapp.cpp:
 bool MyApp::init()
 {
     ....
-    registerController(new Books);
+    new Books(this);
     ....
 }
 ```
@@ -82,14 +82,14 @@ void Books::list(Context *c)
 
     // Retrieve all of the book records as book model objects and store in the
     // stash where they can be accessed by the Grantlee template
-    // c->stash()["books"] = sql result;
+    // c->setStash("books", sql result);
     // But, for now, use this code until we create the model later
-    c->stash()["books"] = "";
+    c->setStash("books", "");
 
     // Set the Grantlee template to use. You will almost always want to do this
     // in your action methods (action methods respond to user input in
     // your controllers).
-    c->stash()["template"] = "books/list.html";
+    c->setStash("template", "books/list.html");
 }
 ```
 Here we see "Cutelyst Context object", which is automatically passed as the first argument to all Cutelyst action methods. It is used to pass information between components and provide access to Cutelyst and plugin functionality.
@@ -120,17 +120,27 @@ It is now up to you to decide how you want to structure your view layout. For th
 
 ```c++
 ....
-#include <Cutelyst/Plugins/viewengine.h>
+#include <Cutelyst/Plugins/View/Grantlee/grantleeview.h>
 ....
 bool MyApp::init()
 {
     ....
-    ViewEngine *view = new ViewEngine("Grantlee", this);
+    auto view = new GrantleeView(this);
     view->setIncludePaths({ pathTo({ "root", "src" }) });
-    registerView(view);
     ....
 }
 ```
+
+And link to it, src/CMakeLists.txt:
+
+```cmake
+target_link_libraries(Hello
+    ...
+    Cutelyst::View::Grantlee # Add this line
+    ...
+}
+```
+
 This changes the base directory for your template files from root to root/src.
 
 Please stick with the settings above for the duration of the tutorial, but feel free to use whatever options you desire in your applications.
@@ -139,7 +149,7 @@ Note: We will use root/src as the base directory for our template files, with a 
 
 #### Create a Grantlee Template Page
 
-First create a directory for book-related TT templates:
+First create a directory for book-related templates:
 ```bash
 $ mkdir -p root/src/books
 ```
@@ -170,7 +180,7 @@ TIP: While you can build all sorts of complex logic into your Grantlee templates
 
 To test your work so far, compile then start the development server:
 ```bash
-$ make && cutelyst --server -r
+$ make && cutelyst-wsgi -r --http-socket :3000 -a $PWD/src/libMyApp.so --chdir ..
 ```
 Then point your browser to http://localhost:3000 and you should still get the Cutelyst welcome page. Next, change the URL in your browser to http://localhost:3000/books/list. If you have everything working so far, you should see a web page that displays nothing other than our column headers for "Title", "Rating", and "Author(s)" -- we will not see any books until we get the database and model working below.
 
@@ -260,7 +270,7 @@ For using other databases, such as PostgreSQL or MySQL, see Appendix 2.
 
 ### DATABASE ACCESS WITH QtSql
 
-Cutelyst can be used in conjunction with ORMs such as QxORM (http://www.qxorm.com/) or ODB (http://codesynthesis.com/products/odb/), but for the time being we are going to use QtSql and write our own SQL statements. In future we might write appendixes for them, so for now make sure you have QtSql development packages as well as Qt Sqlite3 driver installed.
+Cutelyst can be used in conjunction with ORMs such as QxORM (http://www.qxorm.com/) or ODB (http://codesynthesis.com/products/odb/), but for the time being we are going to use QtSql and write our own SQL statements. In future we might write appendixes for them, so for now make sure you have QtSql development packages as well as Qt Sqlite3 driver installed. Cutelyst::Sql::Utils will also be used to simplify Sql code.
 
 Before you continue, make sure your myapp.db database file is in the application's topmost directory.
 
@@ -271,10 +281,15 @@ First change CMakeLists.txt to find QtSql:
 - find_package(Qt5 COMPONENTS Core Network)
 + find_package(Qt5 COMPONENTS Core Network Sql)
 ```
+
 Then src/CMakeLists.txt to include and link to QtSql:
-```diff
-- qt5_use_modules(MyApp Core)
-+ qt5_use_modules(MyApp Core Sql)
+```cmake
+target_link_libraries(MyApp
+    ...
+    Qt5::Sql             # Add this line
+    Cutelyst::Utils::Sql # Add this line
+    ...
+}
 ```
 
 With QtSql we can open a connection to the database once and reuse it for application's lifetime, but it's important to notice that you must not open it before forking a new process, otherwise all child process will share the same connection and the behavior is undefined.
@@ -284,7 +299,7 @@ Add the virtual *postFork()* method to your main application class, there you ca
 // myapp.h
 public:
    ...
-   bool postFork();
+   virtual bool postFork() override;
 ```
 
 ```C++
@@ -307,90 +322,27 @@ bool MyApp::postFork()
 
 ### ENABLE THE MODEL IN THE CONTROLLER
 
-For the time being QtSql (5.4) or more specifically QSqlQuery doesn't provide any form of introspection, which makes it unusable for QML and Grantlee which require it, because of that we need to read all result and put it into introspectable objects (such as QVariantHash).
+For the time being QtSql (5.4) or more specifically QSqlQuery doesn't provide any form of introspection, which makes it unusable for QML and Grantlee which require it, because of that we need to read all result and put it into introspectable objects (such as QVariantHash), for that we will use Cutelyst::Utils::Sql
 
-Add the following to myapp.h:
-```c++
-...
-#include <QSqlQuery>
-...
-class MyApp : public Application
-...
-public:
-    static QVariant sqlQueryToStash(QSqlQuery *query, bool singleRow = false);
-```
-
-Add the following to myapp.cpp:
-```c++
-QVariant MyApp::sqlQueryToStash(QSqlQuery *query, bool singleRow)
-{
-    int columns = query->record().count();
-    QStringList cols;
-    for (int j = 0; j < columns; ++j) {
-        cols.append(query->record().fieldName(j));
-    }
-
-    QList<QVariantHash> lines;
-    QLocale locale(QLocale::Portuguese, QLocale::Brazil);
-    while (query->next()) {
-        QVariantHash line;
-        for (int j = 0; j < columns; ++j) {
-            const QVariant &value = query->value(j);
-            if (value.isNull()) {
-                line.insert(cols.at(j), value);
-            } else {
-                switch (value.type()) {
-                case QMetaType::Double:
-                    line.insert(cols.at(j),
-                                locale.toString(value.toDouble(), 'f', 2));
-                    break;
-                default:
-                    line.insert(cols.at(j),
-                                value.toString());
-                }
-            }
-        }
-
-        if (singleRow) {
-            return line;
-        }
-        lines.append(line);
-    }
-
-    if (singleRow) {
-        return QVariant();
-    }
-    return QVariant::fromValue(lines);
-}
-```
-The singleRow option allows for when retrieving a single line make it behave as an object rather than a list of objects.
-
-Now open src/books.cpp and add the code to fetch the list of books:
+Open src/books.cpp and add the code to fetch the list of books:
 ```diff
 + #include <QtSql>
 + #include "myapp.h"
++ #include <Cutelyst/Plugins/Utils/Sql>
 void Books::list(Context *c)
 {
-+     QSqlQuery query;
-+     if (query.exec("SELECT * FROM book")) {
-+         c->stash()["books"] = MyApp::sqlQueryToStash(&query);
++     QSqlQuery query = CPreparedSqlQuery("SELECT * FROM book");
++     if (query.exec()) {
++         c->setStash("books", Sqk::queryToHashList(query));
 +     }
 }
 ```
 
 #### Test Run The Application
 
-First let's rebuild the application and make sure everything got built:
-```bash
-$ make
-```
+Rebuild the application and and see the server restarting.
 
-Then launch the Cutelyst development server:
-
-```bash
-$ cutelyst --server -r
-```
-Some things you should note in the output above:
+Some things you should note in the server output:
 
 To view the book list, change the URL in your browser to http://localhost:3000/books/list. You should get a list of the five books loaded by the myapp01.sql script above without any formatting. The rating for each book should appear on each row, but the "Author(s)" column will still be blank (we will fill that in later).
 
@@ -410,9 +362,10 @@ Edit your view in src/myapp.cpp and change it to match the following:
 bool MyApp::init()
 {
     ...
-    ViewEngine *view = new ViewEngine("Grantlee", this);
+    auto view = new GrantleeView(this);
+    view->setIncludePaths({ pathTo({ "root", "src" }) });
     ...
-    view->setWrapper("wrapper.html");
+    view->setWrapper("wrapper.html"); // Add this line
     ...
 }
 ```
@@ -567,7 +520,7 @@ IMPORTANT: Make sure that you do not skip the following section before continuin
 
 #### Return To A Manually Specified Template
 
-In order to be able to use $c->forward and $c->detach later in the tutorial, you should remove the comment from the statement in sub list in lib/MyApp/Controller/Books.pm:
+In order to be able to use $c->forward and $c->detach later in the tutorial, you should remove the comment from the statement in the method list in MyApp/src/books.cpp:
 
 ```diff
 -    // c->stash()["template"] = "books/list.html";
