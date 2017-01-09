@@ -290,7 +290,7 @@ void Books::form_create_do(Context *c)
     QString authorId = c->request()->param("author_id", "1");
 
     // Insert the book into it's table
-    QSqlQuery query = CPreparedSqlQuery("INSERT INTO book (title, rating) VALUES (:title, :rating)");
+    QSqlQuery query = CPreparedSqlQueryThreadForDB("INSERT INTO book (title, rating) VALUES (:title, :rating)", "MyDB");
     query.bindValue(":title", title);
     query.bindValue(":rating", rating);
     int bookId = 0;
@@ -298,7 +298,7 @@ void Books::form_create_do(Context *c)
     if (query.exec()) {
         bookId = query.lastInsertId().toInt();
 
-        query = CPreparedSqlQuery("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)");
+        query = CPreparedSqlQueryThreadForDB("INSERT INTO book_author (book_id, author_id) VALUES (:book_id, :author_id)", "MyDB");
         query.bindValue(":book_id", bookId);
         query.bindValue(":author_id", authorId);
         if (query.exec()) {
@@ -398,7 +398,7 @@ public:
 void Books::object(Context *c, const QString &id)
 {
     // Find the object on the database
-    QSqlQuery query = CPreparedSqlQuery("SELECT * FROM book WHERE id = :id");
+    QSqlQuery query = CPreparedSqlQueryThreadForDB("SELECT * FROM book WHERE id = :id", "MyDB");
     query.bindValue(":id", id);
     if (query.exec()) {
         c->stash()["object"] = Sql::queryToHashObject(query, true);
@@ -435,7 +435,7 @@ void Books::delete_obj(Context *c)
     QVariantHash book = c->stash()["object"].toHash();
 
     // Delete the object on the database
-    QSqlQuery query = CPreparedSqlQuery("DELETE CASCADE FROM book WHERE id = :id");
+    QSqlQuery query = CPreparedSqlQueryThreadForDB("DELETE CASCADE FROM book WHERE id = :id", "MyDB");
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
@@ -494,7 +494,7 @@ void Books::delete_obj(Context *c)
     QVariantHash book = c->stash()["object"].toHash();
 
     // Delete the object on the database
-    QSqlQuery query = CPreparedSqlQuery("DELETE FROM book WHERE id = :id");
+    QSqlQuery query = CPreparedSqlQueryThreadForDB("DELETE FROM book WHERE id = :id", "MyDB");
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
@@ -525,7 +525,7 @@ void Books::delete_obj(Context *c)
     QString statusMsg;
 
     // Delete the object on the database
-    QSqlQuery query = CPreparedSqlQuery("DELETE FROM book WHERE id = :id");
+    QSqlQuery query = CPreparedSqlQueryThreadForDB("DELETE FROM book WHERE id = :id", "MyDB");
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
@@ -537,7 +537,7 @@ void Books::delete_obj(Context *c)
 
     // Redirect the user back to the list page. Note the use
     // of actionFor as earlier in this section (BasicCRUD)
-    c->response()->redirect(c->uriForNoArgs(actionFor("list"), {
+    c->response()->redirect(c->uriForNoArgs(CActionFor("list"), {
                                                     {"status_msg", statusMsg }
                                                 }));
 }
