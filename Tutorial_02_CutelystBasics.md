@@ -29,7 +29,9 @@ As suggested by its name, the controller takes user requests and routes them to 
 
 Cutelyst provides a number of options in it's developer command that can be used to quickly flesh out the basic structure of your application.
 
-In this first chapter of the tutorial, use the Cutelyst cutelyst command to initialize the framework for an application called Hello:
+> If you are using QtCreator it's easier to setup the Cutelyst QtCreator assistant, and create the project there. The command line tool will be used in this tutorial as not everyone like QtCreator (I love it!).
+
+Let's create our first Cutelyst application with cutelyst command to initialize an application called Hello:
 ```bash
 $ cutelyst --create-app Hello
  created "Hello"
@@ -51,17 +53,24 @@ The cutelyst helper command will display the names of the directories and files 
         static            # Directory for static files
 
 Since Cutelyst is build with C++ and so is your application, you need to first
-compile it. To do so make sure you didn't forget the "cd Hello" from the previous step,
-get in the build directory "cd build" and issue the cmake command "cmake ..". If all your
-dependencies are found and no errors are raises issue the make "make" command.
+compile it. To do so make sure you run the following commands:
 
-Though it's too early for any significant celebration, we almost have a functioning application. We can use the Cutelyst supplied command to start up a development server and view the default Cutelyst page in your browser.
+```bash
+$ cd Hello # Get into the application root directory
+$ cd build # Get into the out of tree build directory
+$ cmake .. # Prepare the project for compilation
+$ make     # Compile the application
+```
 
-Run the following command to start up the built-in development web server:
+If everything went well and although it's too early for any significant celebration, we almost have a functioning application. We can use the `cutelyst-wsgi` server to start the application and view the default Cutelyst page in your browser.
 
->Note: The "-r" argument enables reloading when you have rebuilt your code so you don't have to stop and start the server every time you make a change and rebuild. Most of the rest of the tutorial will assume that you are using "-r" when you start the development server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
+Run the following command to start up the application web server:
 
-    $ cutelyst --server -r
+>Note: The "-r" argument enables reloading your application when you have rebuilt your code so you don't have to stop and start the server every time you make a change and rebuild. Most of the rest of the tutorial will assume that you are using "-r" when you start the server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
+
+> For a verbose output you must first change the logging environment `export QT_LOGGING_RULES=cutelyst.*.debug=true`
+
+    $ cutelyst-wsgi -r --http-socket :3000 -a $PWD/src/libHello.so --chdir ..
     cutelyst.uwsgi[debug] Cutelyst loading application: /home/daniel/code/Hello/build/src/libHello.so
     cutelyst.uwsgi[debug] Loaded application: "Hello"
     cutelyst.dispatcher[debug] 
@@ -82,9 +91,7 @@ Run the following command to start up the built-in development web server:
     | /    | /index       |
     .------+--------------.
 
->Note that you will only get these nice tables if using cutelyst helper with --restart option, for performance reasons you should disable all logging in production and it is disabled by default.
-
-You can enable it permanently by writting the following to your application cpp file that contains the init member and add:
+You can enable the logging permanently by writing the following to your application cpp file that contains the init member and add:
 
 `QLoggingCategory::setFilterRules(QLatin1String("cutelyst.*.debug=true"));`
 
@@ -92,16 +99,18 @@ Or temporally by:
 
 `export QT_LOGGING_RULES=cutelyst.*.debug=true`
 
-Or to a config file passed with --init on uwsgi:
+Or to a config file passed with --init on cutelyst-wsgi (or uwsgi):
 
     [Rules]
     cutelyst.*.debug=true
 
 Point your web browser to http://localhost:3000 (substituting a different hostname or IP address as appropriate) and you should be greeted by the Cutelyst welcome screen (if you get some other welcome screen or an "Index" screen, you probably forgot to specify port 3000 in your URL). Information similar to the following should be appended to the logging output of the development server:
 
-    cutelyst.dispatcher[debug] Path is "/"
-    cutelyst.stats[debug] Response Code: 200; Content-Type: ; Content-Length: 37
-    cutelyst.stats[debug] Request took: 0.047638s
+    cutelyst.request: "GET" request for "/" from "::1"
+    cutelyst.dispatcher: Path is "/"
+    cutelyst.stats: Response Code: 200; Content-Type: text/html; charset=utf-8; Content-Length: 20
+    cutelyst.stats: Request took: 0.000001s (1000000.000/s)
+
 Note: Press Ctrl-C to break out of the development server if necessary.
 
 ### HELLO WORLD
@@ -124,22 +133,22 @@ class Root : public Controller
 // Root.cpp
 void Root::index(Context *c)
 {
-    c->response()->body() = c->welcomeMessage();
+    c->response()->body() = "Welcome to Cutelyst!";
 }
 ```
 Later on you'll want to change that to something more reasonable, such as a "404" message or a redirect, but for now just leave it alone.
 
-The "c" here refers to the Cutelyst context, which is used to access the Cutelyst application. In addition to many other things, the Cutelyst context provides access to "response" and "request" objects. (See Cutelyst::Context, Cutelyst::Response, and Cutelyst::Request)
+The "c" here refers to the Cutelyst::Context, which is used to access the Cutelyst application. In addition to many other things, the Cutelyst context provides access to "response" and "request" objects. (See Cutelyst::Context, Cutelyst::Response, and Cutelyst::Request)
 
-c->response()->body() sets the HTTP response (see Cutelyst::Response), while c->welcomeMessage() is a special method that returns the welcome message that you saw in your browser.
+c->response()->body() sets the HTTP response (see Cutelyst::Response) with the provided string.
 
 The ":Path :AutoArgs" in the C_ATTR macro are attributes which determine which URLs will be dispatched to this method.
 
-Some MVC frameworks handle dispatching in a central place. Cutelyst, by policy, prefers to handle URL dispatching with attributes on controller methods. There is a lot of flexibility in specifying which URLs to match. This particular method will match all URLs, because it doesn't specify the path (nothing comes after "Path"), but will only accept a URL without any args because of the ":AutoArgs" will count how many QString parameters exist in the method's signature.
+Some MVC frameworks handle dispatching in a central place. Cutelyst, by policy, prefers to handle URL dispatching with attributes on controller methods. There is a lot of flexibility in specifying which URLs to match. This particular method will match all URLs, because it doesn't specify the path (nothing comes after "Path"), but will only accept a URL without any args because of the ":AutoArgs" attribute that will count how many QString parameters exist in the method's signature.
 
 The default is to map URLs to controller names, it is simple to create hierarchical structures in Cutelyst by using the C_NAMESPACE macro.
 
-While you leave the cutelyst --server -r command running the development server in one window (don't forget the "-r" at the end!), open another window and add the following subroutine to your src/Root.h file:
+While you leave the cutelyst-wsgi -r command running the development server in one window (don't forget the "-r" at the end!), open another window and add the following subroutine to your src/Root.h file:
 
 ```c++
 class Root : public Controller
@@ -153,7 +162,7 @@ class Root : public Controller
 };
 ```
 
-NOTE: It's recommended to keep the implementation of the methods in the cpp file, this avoids recompiling other parts of your code that include this header, we keep it in the header here to save space.
+NOTE: It's recommended to keep the implementation of the methods in the cpp file, this avoids recompiling other parts of your code that include this header, we keep it in the header here for brevity.
 
 Run make again and notice in the window running the Development Server that you should get output similar to the following:
     
@@ -180,14 +189,24 @@ In the Cutelyst world a "View" itself is not a page of XHTML or a template desig
 To create a Grantlee view, add to src/hello.cpp:
 
 ```c++
-....
+...
 #include <Cutelyst/Plugins/View/Grantlee/grantleeview.h>
-....
+...
 bool Hello::init()
 {
-    ....
+    ...
     new GrantleeView(this);
-    ....
+    ...
+}
+```
+
+And link to it, src/CMakeLists.txt:
+
+```cmake
+target_link_libraries(Hello
+    ...
+    Cutelyst::View::Grantlee # Add this line
+    ...
 }
 ```
 
@@ -211,7 +230,7 @@ void hello(Context *c) {
 }
 ```
 
-This time, instead of doing c->response()->body(), you are setting the value of the "template" hash key in the Cutelyst "stash", an area for putting information to share with other parts of your application. The "template" key determines which template will be displayed at the end of the request cycle. Cutelyst controllers have a default "End" action for all methods which causes the first (or default) view to be rendered (unless there's a c->response()->body() statement). So your template will be magically displayed at the end of your method.
+This time, instead of doing c->response()->body(), you are setting the value of the "template" hash key in the Cutelyst "stash", an area for putting information to share with other parts of your application. The "template" key determines which template will be displayed at the end of the request cycle. Cutelyst controllers have a default "End" action for all methods which causes the first (or default) view to be rendered (unless there's a body explicit set in c->response()->body() statement). So your template will be magically displayed at the end of your method.
 
 After saving the file and issuing make, the development server should automatically restart (again, the tutorial is written to assume that you are using the "-r" option -- manually restart it if you aren't), and look at http://localhost:3000/hello in your web browser again. You should see the template that you just created.
 
@@ -231,7 +250,7 @@ We now need to register this controller (unfortunately C++/Qt's introspection ha
 bool Hello::init()
 {
     ....
-    registerController(new Site);
+    new Site(this);
     ....
 }
 ```
@@ -241,8 +260,10 @@ In src/site.h, add the following method:
 ```c++
     C_ATTR(test, :Local)
     void test(Context *c) {
-        c->stash()["username"] = "John";
-        c->stash()["template"] = "site/test.html";
+        c->stash({
+                     {"username", "John"},
+                     {"template", "site/test.html"}
+                 });
     }
 ```
 
