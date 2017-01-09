@@ -309,7 +309,7 @@ public:
 ...
 bool MyApp::postFork()
 {
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
+    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", Sql::databaseNameThread("MyApp"));
     db.setDatabaseName("myapp.db");
     db.setConnectOptions("foreign_keys = ON");
     if (!db.open()) {
