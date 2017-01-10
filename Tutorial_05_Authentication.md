@@ -221,7 +221,7 @@ Instead, we are using `C_ATTR(somename, :Path :Args(0))` here to specifically ma
 Next, update the corresponding method in src/logout.cpp to match:
 
 ```c++
-#include <Cutelyst/Plugins/authentication.h>
+#include <Cutelyst/Plugins/Authentication/authentication.h>
 
 void Logout::index(Context *c)
 {
@@ -244,6 +244,7 @@ bool MyApp::init()
 {
     ...
     new Login(this);
+
     new Logout(this);
     ...
 }
@@ -281,7 +282,7 @@ Edit the existing src/root.h and src/root.cpp class file and insert the followin
 class Root : public Controller
 {
     ...
-public:
+private:
     /**
      * Check if there is a user and, if not, forward to login page
      */
@@ -290,7 +291,7 @@ public:
 };
 ```
 ```c++
-#include <Cutelyst/Plugins/authentication.h>
+#include <Cutelyst/Plugins/Authentication/authentication.h>
 
 bool Root::Auto(Context *c)
 {
