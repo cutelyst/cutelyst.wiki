@@ -326,13 +326,13 @@ As discussed in "CREATE A CUTELYST CONTROLLER" in Cutelyst::Tutorial::03_MoreCut
 
 #### Try Out Authentication
 
-The development server should have reloaded each time we recompiled the application in the previous section. Now try going to http://localhost:3000/books/list and you should be redirected to the login page, hitting Shift+Reload or Ctrl+Reload if necessary. Note the ***Root::Auto User not found... debug message in the development server output. Enter username test01 and password mypass, and you should be taken to the Book List page.
+The development server should have reloaded each time we recompiled the application in the previous section. Now try going to http://localhost:3000/books/list and you should be redirected to the login page, hitting Shift+Reload or Ctrl+Reload if necessary. Note the `***Root::Auto User not found...` debug message in the application server output. Enter username `test01` and password `mypass`, and you should be taken to the Book List page.
 
-IMPORTANT NOTE: If you are having issues with authentication on Internet Explorer (or potentially other browsers), be sure to check the system clocks on both your server and client machines. Internet Explorer is very picky about timestamps for cookies. You can use the ntpq -p command to check time sync and/or use the following command to force a sync:
+IMPORTANT NOTE: If you are having issues with authentication on Internet Explorer (or potentially other browsers), be sure to check the system clocks on both your server and client machines. Internet Explorer is very picky about timestamps for cookies. You can use the `ntpq -p` command to check time sync and/or use the following command to force a sync:
 ```bash
 $ sudo ntpdate-debian
 ```
-Or, depending on your firewall configuration, try it with "-u":
+Or, depending on your firewall configuration, try it with `-u`:
 ```bash
     sudo ntpdate-debian -u
 ```
