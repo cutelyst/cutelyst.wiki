@@ -242,9 +242,7 @@ public:
 void Books::form_create(Context *c)
 {
     // Set the Grantlee Template to use
-    c->stash({
-                   {"template", "books/form_create.html"}
-               });
+    c->setStash("template", "books/form_create.html");
 }
 ```
 This action simply invokes a view containing a form to create a book.
