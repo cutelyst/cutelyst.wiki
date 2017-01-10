@@ -145,7 +145,7 @@ AuthenticationUser AuthStoreSql::findUser(Context *c, const ParamsMultiMap &user
 }
 ```
 
-#### Include Authentication and Session Plugins
+#### Configure Authentication
 
 Edit src/myapp.cpp and update it as follows:
 ```c++
@@ -183,7 +183,7 @@ You could easily use a single controller here. For example, you could have a Use
 Then open src/login.cpp, and update the definition of the method index to match:
 
 ```c++
-#include <Cutelyst/Plugins/authentication.h>
+#include <Cutelyst/Plugins/Authentication/authentication.h>
 
 void Login::index(Context *c)
 {
@@ -200,23 +200,23 @@ void Login::index(Context *c)
             return;
         } else {
             // Set an error message
-            c->stash()["error_msg"] = "Bad username or password.";
+            c->setStash("error_msg", "Bad username or password.");
         }
     } else if (!Authentication::userExists(c)) {
         // Set an error message
-        c->stash()["error_msg"] = "Empty username or password.";
+        c->setStash("error_msg", "Empty username or password.");
     }
 
     // If either of above don't work out, send to the login page
-    c->stash()["template"] = "login.html";
+    c->setStash("template", "login.html");
 }
 ```
 
 This controller fetches the username and password values from the login form and attempts to authenticate the user. If successful, it redirects the user to the book list page. If the login fails, the user will stay at the login page and receive an error message. If the username and password values are not present in the form, the user will be taken to the empty login form.
 
-Note that we could have used something like "C_ATTR(index, :Path)", however, it is generally recommended (partly for historical reasons, and partly for code clarity) only to use an action that matches everything in Root controller of MyApp, and then mainly to generate the 404 not found page for the application.
+Note that we could have used something like `C_ATTR(index, :Path)`, however, it is generally recommended (partly for historical reasons, and partly for code clarity) only to use an action that matches everything in Root controller of MyApp, and then mainly to generate the 404 not found page for the application.
 
-Instead, we are using "C_ATTR(somename, :Path :Args(0))" here to specifically match the URL /login. Path actions (aka, "literal actions") create URI matches relative to the namespace of the controller where they are defined. Although Path supports arguments that allow relative and absolute paths to be defined, here we use an empty Path definition to match on just the name of the controller itself. The method name, index, is arbitrary. We make the match even more specific with the :Args(0) action modifier -- this forces the match on only /login, not /login/somethingelse.
+Instead, we are using `C_ATTR(somename, :Path :Args(0))` here to specifically match the URL /login. Path actions (aka, "literal actions") create URI matches relative to the namespace of the controller where they are defined. Although Path supports arguments that allow relative and absolute paths to be defined, here we use an empty Path definition to match on just the name of the controller itself. The method name, index, is arbitrary. We make the match even more specific with the :Args(0) action modifier -- this forces the match on only /login, not /login/somethingelse.
 
 Next, update the corresponding method in src/logout.cpp to match:
 
