@@ -320,7 +320,7 @@ void Books::form_create_do(Context *c)
 #### Test Out The Form
 
 Notice that the server startup log reflects the two new chained methods that we added:
-
+```
 Loaded Chained actions:
 .-------------------------+--------------------------.
 | Path Spec               | Private                  |
@@ -332,7 +332,7 @@ Loaded Chained actions:
 | /books/url_create/*/*/* | /books/base (0)          |
 |                         | => /books/url_create     |
 .-------------------------+--------------------------.
-
+```
 Point your browser to http://localhost:3000/books/form_create and enter "TCP/IP Illustrated, Vol 3" for the title, a rating of 5, and an author ID of 4. You should then see the output of the same create_done.html template seen in earlier examples. Finally, click "Return to list" to view the full list of books.
 
 Note: Having the user enter the primary key ID for the author is obviously crude; we will address this concern with a drop-down list and add validation to our forms in Chapter 9.
