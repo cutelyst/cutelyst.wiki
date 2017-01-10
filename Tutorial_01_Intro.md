@@ -19,7 +19,7 @@ Although the primary target of the tutorial is users new to the Cutelyst framewo
 
 These reference implementations are provided so that when you follow the tutorial, you can use the code to ensure that your system is set up correctly,  and that you have not inadvertently made any typographic errors, or accidentally skipped part of the tutorial.
 
-NOTE: Cutelyst can run on any OS supported by Qt, you only need to pay attention to minimum Qt version required. It should make little or no difference to Cutelyst's operation, but this tutorial has been written using the Debian-based Tanglu OS.
+> NOTE: Cutelyst can run on any OS supported by Qt, you only need to pay attention to minimum Qt version required. It should make little or no difference to Cutelyst's operation, but this tutorial has been written using the Debian-based Tanglu OS.
 
 #### Subjects covered by the tutorial include:
 
@@ -30,7 +30,7 @@ NOTE: Cutelyst can run on any OS supported by Qt, you only need to pay attention
 * Attempts to provide an example showing current Cutelyst practices.
 * The use of Grantlee Template (Django).
 * Useful techniques for troubleshooting and debugging Cutelyst applications.
-* The use of SQLite as a database (with code also provided for MySQL and PostgreSQL).
+* The use of SQLite as a database.
 
 This tutorial makes the learning process its main priority. For example, the level of comments in the code found here would likely be considered excessive in a "normal project." Because of their contextual value, this tutorial will generally favor inline comments over a separate discussion in the text. It also deliberately tries to demonstrate multiple approaches to various features (in general, you should try to be as consistent as possible with your own production code).
 
@@ -43,7 +43,7 @@ This tutorial was built using the following resources. Please note that you may 
 * Tanglu 4
 * Cytelyst 1.2.0
 * Qt 5.6
-* Grantlee v5.0
+* Grantlee 5.0
 * SQLite 3
 
 > uWSGI can also be used by simply replacing `cutelyst-wsgi` with `uwsgi`, Cutelyst-wsgi supports only HTTP at the moment (but faster, using less memory, and with HTTP keep-alive and pipelineing), which is enough for development and deployment on embedded hardware, newer releases will get support for FastCGI and uwsgi protocols. 
