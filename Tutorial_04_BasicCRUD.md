@@ -373,7 +373,7 @@ The additional code is obviously designed to add a new column to the right side 
 
 #### Add a Common Method to Retrieve a Book for the Chain
 
-As mentioned earlier, since we have a mixture of actions that operate on a single book ID and others that do not, we should not have base capture the book ID, find the corresponding book in the database and save it in the stash for later links in the chain. However, just because that logic does not belong in base doesn't mean that we can't create another location to centralize the book lookup code. In our case, we will create a method called object that will store the specific book in the stash. Chains that always operate on a single existing book can chain off this method, but methods such as url_create that don't operate on an existing book can chain directly off base.
+As mentioned earlier, since we have a mixture of actions that operate on a single book ID and others that do not, we should not have `base` capture the book ID, find the corresponding book in the database and save it in the stash for later links in the chain. However, just because that logic does not belong in `base` doesn't mean that we can't create another location to centralize the book lookup code. In our case, we will create a method called object that will store the specific book in the stash. Chains that always operate on a single existing book can chain off this method, but methods such as url_create that don't operate on an existing book can chain directly off base.
 
 To add the object method, edit src/books.h and add the following code:
 
@@ -397,7 +397,7 @@ void Books::object(Context *c, const QString &id)
     QSqlQuery query = CPreparedSqlQueryThreadForDB("SELECT * FROM book WHERE id = :id", "MyDB");
     query.bindValue(":id", id);
     if (query.exec()) {
-        c->stash()["object"] = Sql::queryToHashObject(query, true);
+        c->setStash("object", Sql::queryToHashObject(query));
     } else {
         // You would probably want to do something like this in a real app:
         // c->detach("/error_404");
@@ -405,7 +405,7 @@ void Books::object(Context *c, const QString &id)
     qDebug() << "*** INSIDE OBJECT METHOD for obj id=" << id << " ***";
 }
 ```
-Now, any other method that chains off object will automatically have the appropriate book waiting for it in c->stash()["object"].
+Now, any other method that chains off object will automatically have the appropriate book waiting for it in c->stash("object").
 
 #### Add a Delete Action to the Controller
 
@@ -428,14 +428,14 @@ public:
 ```c++
 void Books::delete_obj(Context *c)
 {
-    QVariantHash book = c->stash()["object"].toHash();
+    QVariantHash book = c->stash("object").toHash();
 
     // Delete the object on the database
-    QSqlQuery query = CPreparedSqlQueryThreadForDB("DELETE CASCADE FROM book WHERE id = :id", "MyDB");
+    QSqlQuery query = CPreparedSqlQueryThreadForDB("DELETE FROM book WHERE id = :id", "MyDB");
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
-        c->stash()["status_msg"] = "Book deleted.";
+        c->setStash("status_msg", "Book deleted.");
     }
 
     // Forward to the list action/method in this controller
@@ -443,7 +443,7 @@ void Books::delete_obj(Context *c)
 }
 ```
 
-This method first deletes the book object saved by the object method. However, it also removes the corresponding entry from the book_author table with a cascading delete.
+This method first deletes the book object saved by the object method.
 
 Then, rather than forwarding to a "delete done" page as we did with the earlier create example, it simply sets the status_msg to display a notification to the user as the normal list view is rendered.
 
