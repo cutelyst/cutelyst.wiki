@@ -65,8 +65,8 @@ Edit src/CMakeLists.txt and update it as follows:
 ```cmake
 target_link_libraries(MyApp
     ...
-    Cutelyst::Plugins::Session # Add these lines
-    Cutelyst::Plugins::Authentication
+    Cutelyst::Session        # Add these lines
+    Cutelyst::Authentication # Add these lines
     ...
 }
 ```
