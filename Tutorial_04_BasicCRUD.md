@@ -514,7 +514,7 @@ There are several ways to pass information across a redirect. One option is to u
 ```c++
 void Books::delete_obj(Context *c)
 {
-    QVariantHash book = c->stash()["object"].toHash();
+    QVariantHash book = c->stash("object").toHash();
     QString statusMsg;
 
     // Delete the object on the database
@@ -530,13 +530,13 @@ void Books::delete_obj(Context *c)
 
     // Redirect the user back to the list page. Note the use
     // of actionFor as earlier in this section (BasicCRUD)
-    c->response()->redirect(c->uriForNoArgs(CActionFor("list"), {
-                                                    {"status_msg", statusMsg }
-                                                }));
+    c->response()->redirect(c->uriFor(CActionFor("list"), ParamsMultiMap{
+                                {"status_msg", statusMsg }
+                            }));
 }
 ```
 
-This modification simply leverages the ability of uriForNoArgs to include an arbitrary number of name/value pairs in a hash. Next, we need to update root/src/wrapper.html to handle status_msg as a query parameter:
+This modification simply leverages the ability of `uriFor` to include an arbitrary number of name/value pairs in a ParamsMultiMap. Next, we need to update `root/src/wrapper.html` to handle status_msg as a query parameter:
 
 ```
 ...
@@ -545,16 +545,16 @@ This modification simply leverages the ability of uriForNoArgs to include an arb
         <span class="message">{{ status_msg }}{{ c.request.params.status_msg|escape }}</span>
         <span class="error">{{ error_msg }}</span>
     {% comment %} This is where Grantlee will stick all of your template's contents.{% endcomment %}
-    {% include template %}
+    {{ content }}
 </div><!-- end content -->
 ...
 ```
 
-Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to the wrapper.html was to add "{{ c.request.params.status_msg|escape }}" to the <span class="message"> line. Note that we definitely want the "|escape" Grantlee filter here since it would be easy for users to modify the message on the URL and possibly inject harmful code into the application if we left that off, by default Grantlee escapes all strings but if in future you decide to disable that this is in place.
+Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to the `wrapper.html` was to add `{{ c.request.params.status_msg|escape }}` to the `<span class="message">` line. Note that we definitely want the `|escape` Grantlee filter here since it would be easy for users to modify the message on the URL and possibly inject harmful code into the application if we left that off, by default Grantlee escapes all strings but if in future you decide to change the default behavior this is in place.
 
 #### Try the Delete and Redirect With Query Param Logic
 
-Point your browser to http://localhost:3000/books/list (you should now be able to safely hit "refresh" in your browser). Then delete the remaining copy of "TCPIP_Illustrated_Vol-2". The green "Book deleted" status message should return. But notice that you can now hit the "Reload" button in your browser and it just redisplays the book list (and it correctly shows it without the "Book deleted" message on redisplay).
+Point your browser to `http://localhost:3000/books/list` (you should now be able to safely hit "refresh" in your browser). Then delete the remaining copy of "TCPIP_Illustrated_Vol-2". The green "Book deleted" status message should return. But notice that you can now hit the "Reload" button in your browser and it just redisplays the book list (and it correctly shows it without the "Book deleted" message on redisplay).
 
 NOTE: Be sure to check out Authentication where we use an improved technique that is better suited to your real world applications.
 
