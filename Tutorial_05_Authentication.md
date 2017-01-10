@@ -58,6 +58,19 @@ Then load this into the myapp.db database with the following command:
 $ sqlite3 myapp.db < myapp02.sql
 ```
 
+#### Include Authentication and Session Plugins
+
+Edit src/CMakeLists.txt and update it as follows:
+
+```cmake
+target_link_libraries(MyApp
+    ...
+    Cutelyst::Plugins::Session # Add these lines
+    Cutelyst::Plugins::Authentication
+    ...
+}
+```
+
 #### Create a Authentication Store
 
 Cutelyst comes with a base AuthenticationStore class that can be subclassed to allow for integration with Authentication class, since we are not using an ORM this class will
