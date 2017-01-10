@@ -343,7 +343,8 @@ Turning our attention to the Delete portion of CRUD, this section illustrates so
 
 #### Include a Delete Link in the List
 
-Edit root/src/books/list.tt2 and update it to match the following (two sections have changed: 1) the additional '<th>Links</th>' table header, and 2) the five lines for the Delete link near the bottom):
+Edit root/src/books/list.html and update it to match the following (two sections have changed):
+1) the additional `<th>Links</th>` table header, and 2) the four lines `<td>...</td>` for the Delete link near the bottom):
 
 ```html
 {% comment %}This is a Grantlee comment.{% endcomment %}
