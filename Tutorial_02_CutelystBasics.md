@@ -68,7 +68,7 @@ Run the following command to start up the application web server:
 
 >Note: The "-r" argument enables reloading your application when you have rebuilt your code so you don't have to stop and start the server every time you make a change and rebuild. Most of the rest of the tutorial will assume that you are using "-r" when you start the server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
 
-> For a verbose output you must first change the logging environment `export QT_LOGGING_RULES=cutelyst.*.debug=true`
+For a verbose output you must first change the logging environment `export QT_LOGGING_RULES=cutelyst.*.debug=true`
 
     $ cutelyst-wsgi -r --http-socket :3000 -a $PWD/src/libHello.so --chdir ..
     cutelyst.uwsgi[debug] Cutelyst loading application: /home/daniel/code/Hello/build/src/libHello.so
@@ -142,13 +142,13 @@ The "c" here refers to the Cutelyst::Context, which is used to access the Cutely
 
 c->response()->body() sets the HTTP response (see Cutelyst::Response) with the provided string.
 
-The ":Path :AutoArgs" in the C_ATTR macro are attributes which determine which URLs will be dispatched to this method.
+The `:Path :AutoArgs` in the `C_ATTR` macro are attributes which determine which URLs will be dispatched to this method.
 
 Some MVC frameworks handle dispatching in a central place. Cutelyst, by policy, prefers to handle URL dispatching with attributes on controller methods. There is a lot of flexibility in specifying which URLs to match. This particular method will match all URLs, because it doesn't specify the path (nothing comes after "Path"), but will only accept a URL without any args because of the ":AutoArgs" attribute that will count how many QString parameters exist in the method's signature.
 
 The default is to map URLs to controller names, it is simple to create hierarchical structures in Cutelyst by using the C_NAMESPACE macro.
 
-While you leave the cutelyst-wsgi -r command running the development server in one window (don't forget the "-r" at the end!), open another window and add the following subroutine to your src/Root.h file:
+While you leave the `cutelyst-wsgi -r` command running the application server in one window (don't forget the "-r" at the end!), open another window and add the following subroutine to your src/Root.h file:
 
 ```c++
 class Root : public Controller
@@ -164,7 +164,7 @@ class Root : public Controller
 
 NOTE: It's recommended to keep the implementation of the methods in the cpp file, this avoids recompiling other parts of your code that include this header, we keep it in the header here for brevity.
 
-Run make again and notice in the window running the Development Server that you should get output similar to the following:
+Run make again and notice in the window running the application Server that you should get output similar to the following:
     
     Attempting to restart the server
     ...
@@ -178,7 +178,7 @@ Run make again and notice in the window running the Development Server that you 
     | /index       | Root  | index       |
     .--------------+-------+-------------.
     ...
-The development server noticed the change in build/src/libHello.so and automatically restarted itself.
+The development server noticed the change in `build/src/libHello.so` and automatically restarted itself.
 
 Go to http://localhost:3000/hello to see "Hello, World!". Also notice that the newly defined 'hello' action is listed under "Loaded Private actions" in the development server debug output.
 
