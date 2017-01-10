@@ -487,17 +487,14 @@ To convert the forward used in the previous section to a redirect, open `src/boo
 ```c++
 void Books::delete_obj(Context *c)
 {
-    QVariantHash book = c->stash()["object"].toHash();
+    QVariantHash book = c->stash("object").toHash();
 
     // Delete the object on the database
     QSqlQuery query = CPreparedSqlQueryThreadForDB("DELETE FROM book WHERE id = :id", "MyDB");
     query.bindValue(":id", book.value("id"));
     if (query.exec()) {
         // Set a status message to be displayed at the top of the view
-        c->stash()["status_msg"] = "Book deleted.";
-    } else {
-        // Set an error message to be displayed at the top of the view
-        c->stash()["error_msg"] = query.lastError().text();
+        c->setStash("status_msg", "Book deleted.");
     }
 
     // Redirect the user back to the list page. Note the use
