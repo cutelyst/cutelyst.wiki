@@ -68,7 +68,7 @@ Create a src/authstoresql.h with the following content:
 #ifndef AUTHSTORESQL_H
 #define AUTHSTORESQL_H
 
-#include <Cutelyst/Plugins/authenticationstore.h>
+#include <Cutelyst/Plugins/Authentication/authenticationstore.h>
 
 using namespace Cutelyst;
 
@@ -77,7 +77,7 @@ class AuthStoreSql : public AuthenticationStore
 public:
     explicit AuthStoreSql(QObject *parent = 0);
 
-    virtual AuthenticationUser findUser(Context *c, const CStringHash &userinfo);
+    virtual AuthenticationUser findUser(Context *c, const ParamsMultiMap &userinfo);
 
 private:
     QString m_idField;
@@ -101,7 +101,7 @@ AuthStoreSql::AuthStoreSql(QObject *parent) : AuthenticationStore(parent)
     m_idField = "username";
 }
 
-AuthenticationUser AuthStoreSql::findUser(Context *c, const CStringHash &userinfo)
+AuthenticationUser AuthStoreSql::findUser(Context *c, const ParamsMultiMap &userinfo)
 {
     QString id = userinfo[m_idField];
 
@@ -136,8 +136,8 @@ AuthenticationUser AuthStoreSql::findUser(Context *c, const CStringHash &userinf
 
 Edit src/myapp.cpp and update it as follows:
 ```c++
-#include <Cutelyst/Plugins/Session>
-#include <Cutelyst/Plugins/authentication.h>
+#include <Cutelyst/Plugins/Session/Session>
+#include <Cutelyst/Plugins/Authentication/authentication.h>
 #include <Cutelyst/Plugins/Authentication/credentialpassword.h>
 
 #include "authstoresql.h"
