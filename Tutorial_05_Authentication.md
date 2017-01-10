@@ -85,7 +85,7 @@ private:
 
 #endif // AUTHSTORESQL_H
 ```
-And src/authstore.sql:
+And src/authstore.cpp:
 ```c++
 #include "authstoresql.h"
 
