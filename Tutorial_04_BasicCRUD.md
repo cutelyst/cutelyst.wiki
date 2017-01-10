@@ -480,9 +480,9 @@ Note the URL in your browser once you have performed the deletion in the prior s
 
 What if the user were to press reload with this URL still active? In this case the redundant delete is harmless (although it does generate an exception screen, it doesn't perform any undesirable actions on the application or database), but in other cases this could clearly lead to trouble.
 
-We can improve the logic by converting to a redirect. Unlike c->forward("list")) or c->detach("list")) that perform a server-side alteration in the flow of processing, a redirect is a client-side mechanism that causes the browser to issue an entirely new request. As a result, the URL in the browser is updated to match the destination of the redirection URL.
+We can improve the logic by converting to a redirect. Unlike c->forward("list") or c->detach("list") that perform a server-side alteration in the flow of processing, a redirect is a client-side mechanism that causes the browser to issue an entirely new request. As a result, the URL in the browser is updated to match the destination of the redirection URL.
 
-To convert the forward used in the previous section to a redirect, open src/books.cpp and edit the existing delete_obj method to match:
+To convert the forward used in the previous section to a redirect, open `src/books.cpp` and edit the existing delete_obj method to match:
 
 ```c++
 void Books::delete_obj(Context *c)
