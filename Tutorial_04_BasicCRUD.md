@@ -369,9 +369,6 @@ Edit root/src/books/list.html and update it to match the following (two sections
 
 The additional code is obviously designed to add a new column to the right side of the table with a Delete "button" (for simplicity, links will be used instead of full HTML buttons; but, in practice, anything that modifies data should be handled with a form sending a POST request).
 
-If you are referring to a method in the current controller, you can use Controller::actionFor("_method_name_").
-If you are referring to a method in a different controller, you need to include that controller's name as an argument to controller(), as in c->controller("_controller_name_")->actionFor("_method_name_").
-
 **Note:** In practice you should never use a GET request to delete a record -- always use POST for actions that will modify data. We are doing it here for illustrative and simplicity purposes only.
 
 #### Add a Common Method to Retrieve a Book for the Chain
