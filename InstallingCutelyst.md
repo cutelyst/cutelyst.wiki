@@ -63,7 +63,7 @@ _This is currently not available as a pre-compiled package for openSUSE._
 
 ## Dependencies on Mageia
 
-`urpmi grantlee clearsilver cmake lib64qt5test-devel lib64qt5sql-devel doxygen`
+`urpmi grantlee-devel clearsilver-devel cmake lib64qt5test-devel lib64qt5sql-devel doxygen`
 
 ## Compiling ##
 
