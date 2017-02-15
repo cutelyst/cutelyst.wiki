@@ -32,7 +32,7 @@ Also note that enabling compiler optimization (O3) increases the performance by 
 
 `weighttp options: -n 450000 -c 32 -t 2 "http://127.0.0.1:3000/" -k`
 
-    finished in 4 sec, 426 millisec and 527 microsec, **101659** req/s, 13203 kbyte/s  
+    finished in 4 sec, 426 millisec and 527 microsec, 101659 req/s, 13203 kbyte/s  
     requests: 450000 total, 450000 started, 450000 done, 450000 succeeded, 0 failed, 0 errored  
     status codes: 450000 2xx, 0 3xx, 0 4xx, 0 5xx  
     traffic: 59850000 bytes total, 53550000 bytes http, 6300000 bytes data  
@@ -50,5 +50,5 @@ Also note that enabling compiler optimization (O3) increases the performance by 
          90%  546.00us  
          99%  640.00us  
       1015497 requests in 10.00s, 128.80MB read  
-    Requests/sec: **101541.96**  
+    Requests/sec: 101541.96  
     Transfer/sec:     12.88MB  
