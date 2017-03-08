@@ -14,7 +14,7 @@ Each framework has it's own advantages/disavantages, I think the main reason to 
 
 ## Did you write a yet another HTTP server? ##
 
-Yes. At the beginning of the project it was the easiest thing to do, as with Catalyst, Cutelyst is very modular and can be plugged with any HTTP engine, so far if you want Cutelyst in production you want to use uWSGI engine which has full support to HTTP (plus other protocols such as FastCGI and binary uWSGI). But when writing benchmarks for the TechEmpower suite it felt like uWSGI was limiting us, so a Cutelyst WSGI exists now which is async, can be embedded into your executable, uses way less memory and supports HTTP Pipelining and Keep-Alive which uWSGI does not (as of 2.0.x version).
+Yes. At the beginning of the project it was the easiest thing to do, as with Catalyst, Cutelyst is very modular and can be plugged with any HTTP engine, uWSGI was used to get a production state faster but when writing benchmarks for the TechEmpower suite it felt like uWSGI was limiting us, so a Cutelyst WSGI exists now which is async, can be embedded into your executable, uses way less memory and supports FastCGI, HTTP 1.1 Pipelining and Keep-Alive which uWSGI does not (as of 2.0.x version).
 
 ## Do I need to write HTML code in C/C++? ##
 
