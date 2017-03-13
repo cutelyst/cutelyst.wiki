@@ -69,7 +69,7 @@ _This is currently not available as a pre-compiled package for openSUSE._
 
 Prior compiling get your sources:
 
-`git clone git@gitorious.org:cutelyst/cutelyst.git`
+`git clone https://github.com/cutelyst/cutelyst.git`
 
 Create a build directory:
 
