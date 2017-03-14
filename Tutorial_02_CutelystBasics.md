@@ -68,9 +68,7 @@ Run the following command to start up the application web server:
 
 >Note: The "-r" argument enables reloading your application when you have rebuilt your code so you don't have to stop and start the server every time you make a change and rebuild. Most of the rest of the tutorial will assume that you are using "-r" when you start the server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
 
-For a verbose output you must first change the logging environment `export QT_LOGGING_RULES=cutelyst.*.debug=true`
-
-    $ cutelyst-wsgi -r --http-socket :3000 -a $PWD/src/libHello.so --chdir ..
+    $ cutelyst -r --server --app-file $PWD/src/libHello.so -- --chdir ..
     cutelyst.uwsgi[debug] Cutelyst loading application: /home/daniel/code/Hello/build/src/libHello.so
     cutelyst.uwsgi[debug] Loaded application: "Hello"
     cutelyst.dispatcher[debug] 
@@ -90,19 +88,6 @@ For a verbose output you must first change the logging environment `export QT_LO
     | /... | /defaultPage |
     | /    | /index       |
     .------+--------------.
-
-You can enable the logging permanently by writing the following to your application cpp file that contains the init member and add:
-
-`QLoggingCategory::setFilterRules(QLatin1String("cutelyst.*.debug=true"));`
-
-Or temporally by:
-
-`export QT_LOGGING_RULES=cutelyst.*.debug=true`
-
-Or to a config file passed with --init on cutelyst-wsgi (or uwsgi):
-
-    [Rules]
-    cutelyst.*.debug=true
 
 Point your web browser to http://localhost:3000 (substituting a different hostname or IP address as appropriate) and you should be greeted by the Cutelyst welcome screen (if you get some other welcome screen or an "Index" screen, you probably forgot to specify port 3000 in your URL). Information similar to the following should be appended to the logging output of the development server:
 
@@ -148,7 +133,7 @@ Some MVC frameworks handle dispatching in a central place. Cutelyst, by policy, 
 
 The default is to map URLs to controller names, it is simple to create hierarchical structures in Cutelyst by using the C_NAMESPACE macro.
 
-While you leave the `cutelyst-wsgi -r` command running the application server in one window (don't forget the "-r" at the end!), open another window and add the following subroutine to your src/Root.h file:
+While you leave the `cutelyst -r` command running the application server in one window (don't forget the "-r" option!), open another window and add the following subroutine to your src/Root.h file:
 
 ```c++
 class Root : public Controller
