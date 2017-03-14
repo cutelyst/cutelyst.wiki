@@ -1,9 +1,9 @@
 ### OVERVIEW
-1. [Introduction] (Tutorial_01_Intro)
-2. [Cutelyst Basics] (Tutorial_02_CutelystBasics)
-3. [More Cutelyst Basics] (Tutorial_03_MoreCutelystBasics)
-4. [Basic CRUD] (Tutorial_04_BasicCRUD)
-5. [Authentication] (Tutorial_05_Authentication)
+1. [Introduction](Tutorial_01_Intro)
+2. [Cutelyst Basics](Tutorial_02_CutelystBasics)
+3. [More Cutelyst Basics](Tutorial_03_MoreCutelystBasics)
+4. [Basic CRUD](Tutorial_04_BasicCRUD)
+5. [Authentication](Tutorial_05_Authentication)
 
 ### INTRODUCTION
 
