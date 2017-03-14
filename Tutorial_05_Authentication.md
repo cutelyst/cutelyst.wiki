@@ -162,7 +162,7 @@ bool MyApp::init()
 
     auto auth = new Authentication(this);
     auto credential = new CredentialPassword;
-    credential->setPasswordType(CredentialPassword::Clear);
+    credential->setPasswordType(CredentialPassword::Hashed);
     
     auth->addRealm(new AuthStoreSql, credential);
     ...
@@ -170,6 +170,18 @@ bool MyApp::init()
 ```
 
 The Authentication plugin supports Authentication while the Session plugins are required to maintain state across multiple HTTP requests.
+
+There are different password types. Here we make use of the `CredentialPassword::Hashed`. In order to obtain a password hash e.g. to store in a database you can use something like
+
+```c++
+QByteArray hashedPassword = CredentialPassword::createPassword(         
+    password.toUtf8(),
+    QCryptographicHash::Sha256,                                         
+    3, // iterations
+    16, // bytes salt
+    16 // bytes hash
+);
+```
 
 #### Add Login and Logout Controllers
 
