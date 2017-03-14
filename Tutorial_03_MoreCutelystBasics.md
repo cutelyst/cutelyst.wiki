@@ -33,7 +33,7 @@ This creates a similar skeletal structure to what we saw in Chapter 2 of the tut
 Take a look at the file src/myapp.cpp that the helper created above. By default, Cutelyst enables one plugin:
 
 Cutelyst::StaticSimple
-StaticSimple provides an easy way to serve static content, such as images and CSS files, from within your application, it's much better to use cutelyst-wsgi (or uwsgi) --static-map or serve them with your front web server.
+StaticSimple provides an easy way to serve static content, such as images and CSS files, from within your application, it's much better to use cutelyst (or uwsgi) `--static-map` or serve them with your front web server.
 
 Make sure when adding new plugins passes the Cutelyst::Application as their parent so they get automatically registered, as well as adding it's new dependency within the CMakeLists.txt file.
 
@@ -180,7 +180,7 @@ TIP: While you can build all sorts of complex logic into your Grantlee templates
 
 To test your work so far, compile then start the development server:
 ```bash
-$ make && cutelyst-wsgi -r --http-socket :3000 -a $PWD/src/libMyApp.so --chdir ..
+$ make && cutelyst -r --server --app-file $PWD/src/libMyApp.so -- --chdir ..
 ```
 Then point your browser to http://localhost:3000 and you should still get the Cutelyst welcome page. Next, change the URL in your browser to http://localhost:3000/books/list. If you have everything working so far, you should see a web page that displays nothing other than our column headers for "Title", "Rating", and "Author(s)" -- we will not see any books until we get the database and model working below.
 
