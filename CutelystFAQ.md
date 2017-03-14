@@ -1,6 +1,6 @@
 # Cutelyst FAQ #
 
-## Why write yet another web framework? ##
+## Why write yet another web framework?
 
 Developing any kind of software must be fun and easy to maintain, most developers can get their job done faster when they are familiar with the tools they are using. Being able to easily use gdb to debug my applications instead of loosing hair trying to understand odd stack traces is a big plus.
 
@@ -20,17 +20,15 @@ Yes. At the beginning of the project it was the easiest thing to do, as with Cat
 
 Yes and No. The flexibility of Cutelyst allows for any kind of View, currently we support ClearSilver and Grantlee (Django syntax) templating systems, but you can easily generate HTML from C/C++ code and append to the output buffer.
 
-## How well it performs? ##
+## How well it performs?
 
-Check TechEmpower round #13 benchmarks, to see how well it compares to other framworks:
+Check TechEmpower benchmarks, to see how well it compares to other framworks:
 
-https://www.techempower.com/benchmarks/#section=data-r13
+https://www.techempower.com/benchmarks
 
 Measuring performance is very hard to do it right, my old Perl Catalyst Applications now use 1/8 of RAM and are taking 2ms vs 18ms to handle requests, a similar result was done when comparing to a Django application. Since the application footprint is generally much smaller you can put your templates inside your binary and/or cache them in RAM, static content could also go to RAM if you have more free.
 
-This also means that you can spawn lots more workers (be it threads or process).
-
-A simple hello world application with uWSGI engine with 4 pre-forked process on an Intel Core2Due 2.4 Ghz can deliver more than 12.000 requests per second without _keep-alive_ measured by weighttp (-c 32 and -t 8) on the same machine. More on [Cutelyst Performance](CutelystPerformance).
+This also means that you can spawn lots more workers (be it threads or process). More on [Cutelyst Performance](CutelystPerformance).
 
 ## Does Cutelyst includes a Database ORM ##
 
