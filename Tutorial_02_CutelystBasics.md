@@ -62,7 +62,7 @@ $ cmake .. # Prepare the project for compilation
 $ make     # Compile the application
 ```
 
-If everything went well and although it's too early for any significant celebration, we almost have a functioning application. We can use the `cutelyst-wsgi` server to start the application and view the default Cutelyst page in your browser.
+If everything went well and although it's too early for any significant celebration, we almost have a functioning application. We can use the `cutelyst` server to start the application and view the default Cutelyst page in your browser.
 
 Run the following command to start up the application web server:
 
