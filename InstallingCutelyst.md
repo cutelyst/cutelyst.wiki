@@ -6,17 +6,17 @@ Cutelyst project has started on October of 2013, but only got an stable API/ABI 
 
 The following packages are needed for Cutelyst to build:
 
-`apt-get install git cmake g++ qtbase5-dev`
+`apt install git cmake g++ qtbase5-dev`
 
 * For the uWSGI Engine you will need:
 
-`apt-get install uwsgi`
+`apt install uwsgi`
 
-`apt-get build-dep uwsgi` Make sure you have a proper _deb-src_ line in apt _sources.list_
+`apt build-dep uwsgi` Make sure you have a proper _deb-src_ line in apt _sources.list_
 
 * For [ClearSilver](http://www.clearsilver.net/) templating engine:
 
-`apt-get install clearsilver-dev`
+`apt install clearsilver-dev`
 
 * For the [Grantlee](http://www.grantlee.org/) templating engine:
 
@@ -27,7 +27,7 @@ At the moment _libgrantlee-dev_ is build for Qt4 which is incompatible with Cute
 
 The following packages are needed for Cutelyst to build:
 
-`sudo apt-get install git cmake g++ qtbase5-dev clearsilver-dev uuid-dev libcap-dev libzmq-dev` 
+`sudo apt install git cmake g++ qtbase5-dev clearsilver-dev uuid-dev libcap-dev libzmq-dev` 
 
 ## Dependencies on Arch Linux and derivatives ##
 
