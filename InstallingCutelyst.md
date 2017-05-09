@@ -1,6 +1,6 @@
 # Installing Cutelyst #
 
-Cutelyst project has started on October of 2013, but only got an stable API/ABI in November 2016, so there might be no pre-compiled packages available, but compiling it by hand is rather easy and a quick task:
+Cutelyst project has started on October of 2013, but only got an stable API/ABI in November 2016, so there are [pre-compiled packages](Pre-Compiled-Packages) available only for some distributions, but maybe not for the one you like and use. Compiling it by hand is rather easy and a quick task:
 
 ## Dependencies on Debian and derivatives ##
 
