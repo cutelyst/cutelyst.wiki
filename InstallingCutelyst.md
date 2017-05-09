@@ -45,28 +45,54 @@ For the Clearsilver templating engine:
 
 ## Dependencies on openSUSE and derivates ##
 
-There are pre-compiled packages available in the [openSUSE Build Service](https://software.opensuse.org/package/cutelyst). If you want to compile yourself, the following dependencies are needed:
+There are pre-compiled packages available in the [openSUSE Build Service](https://software.opensuse.org/package/cutelyst-devel). If you want to compile yourself, the following dependencies are needed:
 
-_Cutelyst 1.0 depends on Qt 5.6, newer cutelyst releases depend on Qt 5.5. For older openSUSE releases you can get current Qt versions in the [KDE:Qt5 OBS project](http://download.opensuse.org/repositories/KDE:/Qt5/)._
+_Cutelyst depends on Qt 5.6 or newer. For older openSUSE releases (Leap 42.1 and below) you can get current Qt versions in the [KDE:Qt5 OBS project](http://download.opensuse.org/repositories/KDE:/Qt5/)._
 
-`zypper in libQt5Core-devel libQt5Network-devel libuuid-devel libopenssl-devel pcre-devel libcap-devel uwsgi git cmake gcc-c++`
+### Basic dependencies ###
 
-For the Grantlee templating engine:
+`zypper in "cmake(Qt5Core)" "cmake(Qt5Network)" "cmake(Qt5Sql)" "pkgconfig(uuid)" "pkgconfig(openssl)" "pkgconfig(libpcre)" "pkgconfig(libcap)" git cmake gcc-c++`
 
-_Grantlee5 engine is currently only available in Factory/Tumbleweed base repos. For older openSUSE versions you need to add an [additional repository](https://software.opensuse.org/package/grantlee5-devel)._
+All other dependencies are optional and will enable further Cutelyst plugins.
 
-`zypper in grantlee5-devel`
+### Grantlee templating engine ###
 
-For the Clearsilver templating engine:
+_Grantlee5 engine is available in the main repositories since openSUSE Leap 42.2. For older openSUSE versions you need to add an [additional repository](https://software.opensuse.org/package/grantlee5-devel)._
 
-_This is currently not available as a pre-compiled package for openSUSE._
+`zypper in "cmake(Grantlee5)"`
+
+### Clearsilver templating engine ###
+
+_Clearsilver is not available in the main repositories. You can get it from [additional repos](https://software.opensuse.org/package/clearsilver)._
+
+`zypper in clearsilver-devel`
+
+### Email View ###
+
+_[simplemail-qt5](https://github.com/cutelyst/simple-mail) is needed to build the Email View. This is not part of the main repository. You can get it from [additional repos](https://software.opensuse.org/package/libsimplemail-qt5-0)._
+
+`zypper in "pkgconfig(simplemail-qt5)"`
+
+### uWSGI plugin ###
+
+_[uWSGI](http://projects.unbit.it/uwsgi) is needed to build the uWSGI plugin. It is part of the main repository since openSUSE Leap 42.2. For older releases of openSUSE you can find built packages in [additional repositories](https://software.opensuse.org/package/uwsgi)_
+
+`zypper in uwsgi`
+
+### Memcache session store ###
+`zypper in "pkgconfig(libmemcached)"`
+
+### jemalloc ###
+`zypper in "pkgconfig(jemalloc)"`
+
+### Build API documentation ###
+`zypper in doxygen graphviz graphviz-gd libqt5-qtdoc libqt5-qttools gnu-free-fonts`
 
 ## Dependencies on Mageia
 
 `urpmi grantlee-devel clearsilver-devel cmake lib64qt5test-devel lib64qt5sql-devel doxygen python-pip`
 
 `pip install uwsgi`
-
 
 ## Compiling ##
 
@@ -86,7 +112,7 @@ Make sure all dependencies were found:
 
 `cmake .. -DCMAKE_INSTALL_PREFIX=/usr`
 
-On openSUSE you have to adjust some paths:
+On __openSUSE__ you have to adjust some paths:
 
 `cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=/usr/lib -DUWSGI_PLUGINS_DIR=/usr/lib/uwsgi -DUWSGI_EXEC_PATH=/usr/sbin/uwsgi`
 
