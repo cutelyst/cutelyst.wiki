@@ -4,8 +4,7 @@ After Cutelyst got somehow functional, performance became one of the top priorit
 
 ## TechEmpower benchmarks (compares with other frameworks)
 
-http://www.techempower.com/benchmarks/#section=data-r13
-> The Cutelyst-thread tests were segfaulting but the fix couldn't get in time, so result will be better on round 14
+http://www.techempower.com/benchmarks/
 
 ## Local Testing
 
