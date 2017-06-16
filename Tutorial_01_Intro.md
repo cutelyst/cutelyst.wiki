@@ -52,4 +52,4 @@ This tutorial was built using the following resources. Please note that you may 
 
 This tutorial will primarily focus on SQLite because of its simplicity of installation and use; however, modifications in the script required to support MySQL and PostgreSQL will be presented in the Appendix.
 
-You can jump to the next chapter of the tutorial here: [Cutelyst Basics] (Tutorial_02_CutelystBasics)
+You can jump to the next chapter of the tutorial here: [Cutelyst Basics](Tutorial_02_CutelystBasics)
