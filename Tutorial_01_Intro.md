@@ -15,7 +15,7 @@ This tutorial provides a multi-part introduction to the Cutelyst Web Framework. 
 
 Although the primary target of the tutorial is users new to the Cutelyst framework, experienced users may wish to review specific sections (for example, how to add authentication and authorization to an existing application).
 
-[Download the tutorial source code] (https://github.com/cutelyst/cutelyst-tutorial)
+[Download the tutorial source code](https://github.com/cutelyst/cutelyst-tutorial)
 
 These reference implementations are provided so that when you follow the tutorial, you can use the code to ensure that your system is set up correctly,  and that you have not inadvertently made any typographic errors, or accidentally skipped part of the tutorial.
 
