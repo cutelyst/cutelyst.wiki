@@ -90,7 +90,7 @@ class AuthStoreSql : public AuthenticationStore
 public:
     explicit AuthStoreSql(QObject *parent = 0);
 
-    virtual AuthenticationUser findUser(Context *c, const ParamsMultiMap &userinfo);
+    virtual AuthenticationUser findUser(Context *c, const ParamsMultiMap &userinfo) override;
 
 private:
     QString m_idField;
