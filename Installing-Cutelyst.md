@@ -153,5 +153,6 @@ Finally, install Cutelyst:
 `cmake --build . --target INSTALL --config Release`
 
 By default, Cutelyst binaries will be installed into the `C:\usr\bin` directory, which should be added to the PATH to make possible starting Cutelyst in any directory.
+
 -----
 **Congratulations! You now are able to build Cutelyst Applications.**
