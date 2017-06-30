@@ -94,15 +94,17 @@ _[uWSGI](http://projects.unbit.it/uwsgi) is needed to build the uWSGI plugin. It
 
 `pip install uwsgi`
 
-## Compiling ##
+## Get your sources ##
 
-Prior compiling get your sources:
+Git clone into a user accessible directory:
 
 `git clone https://github.com/cutelyst/cutelyst.git`
 
 Create a build directory:
 
 `cd cutelyst; mkdir build && cd build`
+
+## Compiling ##
 
 If you happen to have Qt4 installed it might help to:
 
@@ -126,5 +128,29 @@ And install (requires root):
 
 `sudo make install`
 
-<br>
+## Dependencies on Windows (64 bit) ##
+
+MS Visual Studio with Visual C++ and Windows SDK.
+
+Qt for Desktop Applications framework.
+
+Download and run a [CMake Windows win64-x64 Installer](https://cmake.org/download/)
+
+### Compiling ###
+
+Configure the build:
+
+Run `CMake GUI`, specify the source and build directories and press `Configure`. Choose the generator for the project. For example, `Visual Studio 15 2017 Win64`.
+
+Mark the `Use default native compilers` radio-button and press `Finish`. Press twice more `Configure` to resolve all the dependencies. Then press `Generate`. Exit `CMake GUI` on completion.
+
+Make the build with either `Debug` or `Release` config:
+
+`cmake --build . --config Release`
+
+Finally, install Cutelyst:
+
+`cmake --build . --target INSTALL --config Release`
+
+-----
 **Congratulations! You now are able to build Cutelyst Applications.**
