@@ -144,6 +144,10 @@ Run `CMake GUI`, specify the source and build directories and press `Configure`.
 
 Mark the `Use default native compilers` radio-button and press `Finish`. Press twice more `Configure` to resolve all the dependencies. Then press `Generate`. Exit `CMake GUI` on completion.
 
+Or configure the build manually with the desired compiler, running:
+
+`cmake .. -G"Visual Studio 15 2017 Win64"`
+
 Make the build with either `Debug` or `Release` config:
 
 `cmake --build . --config Release`
