@@ -11,7 +11,7 @@ We will make the following assumptions for paths and users/groups. These might b
 * Cutelyst app static files path: /usr/share/mycutelystapp/templates/default/static
 
 ## Cutelyst, FastCGI and mod_proxy_fcgi ##
-_Up to Cutelyst 1.6.0 there are some issues in Cutelyst ([#37](https://github.com/cutelyst/cutelyst/issues/37)) and Qt ([#38](https://github.com/cutelyst/cutelyst/issues/38)) that prevent the usage of Cutelyst together with Apache via FastCGI. You can either use a version more recent than 1.6.0 or apply this two patches ([1](https://build.opensuse.org/package/view_file/home:buschmann23:Cutelyst/cutelyst/cutelyst-1.6.0-fix-fcgi-envvars.patch?expand=1), [2](https://build.opensuse.org/package/view_file/home:buschmann23:Cutelyst/cutelyst/cutelyst-1.6.0-fix-multiple-threads-on-socket-file.patch?expand=1))_
+_Up to Cutelyst 1.6.0 there are some issues in Cutelyst ([#37](https://github.com/cutelyst/cutelyst/issues/37)) and Qt ([#38](https://github.com/cutelyst/cutelyst/issues/38)) that prevent the usage of Cutelyst together with Apache via FastCGI. So you should use Cutelyst 1.7.0 or newer._
 
 For this approach you need to have mod_proxy and mod_proxy_fcgi enabled in your Apache web server.
 ```
