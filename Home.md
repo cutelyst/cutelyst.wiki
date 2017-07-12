@@ -7,15 +7,15 @@ The same applies to Cutelyst too, except from the programming language (C++11) a
 
 ## Get Started ##
 
-* [Cutelyst Overview](../CutelystOverview)
-* [Installing Cutelyst](../Installing-Cutelyst)
-* [FAQ](../CutelystFAQ)
+* [Cutelyst Overview](CutelystOverview)
+* [Installing Cutelyst](Installing-Cutelyst)
+* [FAQ](CutelystFAQ)
 * [API Documentation](http://api.cutelyst.org) 
-* [Engines](../Engines)
+* [Engines](Engines)
 * [Catalyst Flow Chart](http://dev.catalystframework.org/attachment/wiki/WikiStart/catalyst-flow.png), yes the same logic applies to Cutelyst
 
 ## Get Excited! ##
 
-* [Cutelyst Performance](../CutelystPerformance)
-* [Cutelyst Tutorial](../Tutorial_01_Intro)
-* [Thoughts on Scalability](../Scalability)
+* [Cutelyst Performance](CutelystPerformance)
+* [Cutelyst Tutorial](Tutorial_01_Intro)
+* [Thoughts on Scalability](Scalability)
