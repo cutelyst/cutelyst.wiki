@@ -1,4 +1,4 @@
-Beside the possibility to [build Cutelyst by yourself](https://github.com/cutelyst/cutelyst/wiki/InstallingCutelyst) there are already built packages available for some distributions.
+Beside the possibility to [build Cutelyst by yourself](https://github.com/cutelyst/cutelyst/wiki/Installing-Cutelyst) there are already built packages available for some distributions.
 
 ## Arch Linux ##
 * [AUR PBKBUILD](https://aur.archlinux.org/packages/cutelyst)
