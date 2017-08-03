@@ -23,7 +23,7 @@ The following packages are needed for Cutelyst to build:
 At the moment _libgrantlee-dev_ is build for Qt4 which is incompatible with Cutelyst that requires Qt5, so checkout their web site to build and install before attempting to compile Cutelyst so the proper integration plugin can be built.
 
 ## Dependencies on Ubuntu ##
-* Tested on Ubuntu Desktop  14.04.3 LTS 64-bit.
+* Tested on Ubuntu 16.10 older versions do not include Qt 5.6 although it's possible to use some PPA
 
 The following packages are needed for Cutelyst to build:
 
