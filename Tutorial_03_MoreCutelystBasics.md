@@ -306,6 +306,7 @@ public:
 // myapp.cpp
 ...
 #include <QtSql>
+#include <Cutelyst/Plugins/Utils/Sql.h>
 ...
 bool MyApp::postFork()
 {
