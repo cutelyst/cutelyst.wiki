@@ -267,4 +267,4 @@ Create a new template file in that directory named root/site/test.html and inclu
 ```
 Rebuild, and once the server automatically restarts, notice in the server output that /site/test is listed in the Loaded Path actions. Go to http://localhost:3000/site/test in your browser and you should see your test.html file displayed, including the name "John" that you set in the controller.
 
-You can jump to the next chapter of the tutorial here: [More Cutelyst Basics] (Tutorial_03_MoreCutelystBasics)
+You can jump to the next chapter of the tutorial here: [More Cutelyst Basics](Tutorial_03_MoreCutelystBasics)
