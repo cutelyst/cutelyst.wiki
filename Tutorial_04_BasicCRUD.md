@@ -283,9 +283,9 @@ public:
 void Books::form_create_do(Context *c)
 {
     // Retrieve the values from the form
-    QString title = c->request()->param("title", "N/A");
-    QString rating = c->request()->param("rating", "N/A");
-    QString authorId = c->request()->param("author_id", "1");
+    QString title = c->request()->bodyParam("title", "N/A");
+    QString rating = c->request()->bodyParam("rating", "N/A");
+    QString authorId = c->request()->bodyParam("author_id", "1");
 
     // Insert the book into it's table
     QSqlQuery query = CPreparedSqlQueryThreadForDB("INSERT INTO book (title, rating) VALUES (:title, :rating)", "MyDB");
@@ -558,4 +558,4 @@ Point your browser to `http://localhost:3000/books/list` (you should now be able
 
 NOTE: Be sure to check out Authentication where we use an improved technique that is better suited to your real world applications.
 
-You can jump to the next chapter of the tutorial here: [Authentication] (Tutorial_05_Authentication)
+You can jump to the next chapter of the tutorial here: [Authentication](Tutorial_05_Authentication)
