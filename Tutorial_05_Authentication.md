@@ -200,8 +200,8 @@ Then open src/login.cpp, and update the definition of the method index to match:
 void Login::index(Context *c)
 {
     // Get the username and password from form
-    QString username = c->request()->param("username");
-    QString password = c->request()->param("password");
+    QString username = c->request()->bodyParam("username");
+    QString password = c->request()->bodyParam("password");
 
     // If the username and password values were found in form
     if (!username.isNull() && !password.isNull()) {
