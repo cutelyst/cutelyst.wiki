@@ -114,7 +114,7 @@ Make sure all dependencies were found:
 
 `cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DPLUGIN_VIEW_CLEARSILVER=on -DPLUGIN_VIEW_GRANTLEE=on -DPLUGIN_VIEW_EMAIL=on`
 
-Or you can try to build all modules supported by your platform:
+Or you can try to build all modules supported by your platform, this only works if the build directory is empty (first cmake run):
 
 `cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_ALL=on`
 
