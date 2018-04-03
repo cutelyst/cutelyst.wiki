@@ -20,14 +20,14 @@ The following packages are needed for Cutelyst to build:
 
 * For the [Grantlee](http://www.grantlee.org/) templating engine:
 
-At the moment _libgrantlee-dev_ is build for Qt4 which is incompatible with Cutelyst that requires Qt5, so checkout their web site to build and install before attempting to compile Cutelyst so the proper integration plugin can be built.
+`apt install ibgrantlee5-dev`
 
 ## Dependencies on Ubuntu ##
 * Tested on Ubuntu 16.10 older versions do not include Qt 5.6 although it's possible to use some PPA
 
 The following packages are needed for Cutelyst to build:
 
-`sudo apt install git cmake g++ qtbase5-dev clearsilver-dev uuid-dev libcap-dev libzmq-dev` 
+`sudo apt install git cmake g++ qtbase5-dev clearsilver-dev libgrantlee5-dev uuid-dev libcap-dev libzmq-dev` 
 
 ## Dependencies on Arch Linux and derivatives ##
 
@@ -112,7 +112,12 @@ If you happen to have Qt4 installed it might help to:
 
 Make sure all dependencies were found:
 
-`cmake .. -DCMAKE_INSTALL_PREFIX=/usr`
+`cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DPLUGIN_VIEW_CLEARSILVER=on -DPLUGIN_VIEW_GRANTLEE=on -DPLUGIN_VIEW_EMAIL=on`
+
+Or you can try to build all modules supported by your platform:
+
+`cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_ALL=on`
+
 
 On __openSUSE__ you have to adjust some paths:
 
