@@ -33,14 +33,14 @@ Cutelyst provides a number of options in it's developer command that can be used
 
 Let's create our first Cutelyst application with cutelyst command to initialize an application called Hello:
 ```bash
-$ cutelyst --create-app Hello
+$ cutelyst2 --create-app Hello
  created "Hello"
  created "Hello/src"
  created "Hello/root"
  ...
 ```
 
-The cutelyst helper command will display the names of the directories and files it creates:
+The cutelyst2 helper command will display the names of the directories and files it creates:
 
     CMakeLists.txt        # CMake file to build application
     src                   # Application main code directory
@@ -68,7 +68,7 @@ Run the following command to start up the application web server:
 
 >Note: The "-r" argument enables reloading your application when you have rebuilt your code so you don't have to stop and start the server every time you make a change and rebuild. Most of the rest of the tutorial will assume that you are using "-r" when you start the server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
 
-    $ cutelyst -r --server --app-file $PWD/src/libHello.so -- --chdir ..
+    $ cutelyst2 -r --server --app-file $PWD/src/libHello.so -- --chdir ..
     cutelyst.uwsgi[debug] Cutelyst loading application: /home/daniel/code/Hello/build/src/libHello.so
     cutelyst.uwsgi[debug] Loaded application: "Hello"
     cutelyst.dispatcher[debug] 
@@ -223,7 +223,7 @@ After saving the file and issuing make, the development server should automatica
 
 Create a controller named "Site" by executing the cutelyst command:
 
-    $ cutelyst --controller Site
+    $ cutelyst2 --controller Site
 This will create a src/site.cpp and src/site.h files. If you bring site.h up in your editor, you can see that there's not much there to see.
 
 We now need to register this controller (unfortunately C++/Qt's introspection has it's limitations), so in src/hello.cpp add:
