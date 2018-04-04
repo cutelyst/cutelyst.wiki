@@ -40,13 +40,13 @@ Furthermore, this tutorial tries to minimize the number of controllers, template
 
 This tutorial was built using the following resources. Please note that you may need to make adjustments for different environments and versions:
 
-* Tanglu 4
-* Cytelyst 1.5.0
+* Ubuntu 17.10
+* Cytelyst 2.1.0
 * Qt 5.6
 * Grantlee 5.0
 * SQLite 3
 
-> uWSGI can also be used by replacing `cutelyst-wsgi` with `uwsgi` and loading the cutelyst plugin, Cutelyst-WSGI supports HTTP, HTTPS and FastCGI while being faster, using less memory, and supporting HTTP keep-alive and pipelining), which is enough for production and development even on embedded hardware. 
+> uWSGI can also be used by replacing `cutelyst-wsgi2` with `uwsgi` and loading the cutelyst plugin, Cutelyst-WSGI supports HTTP, HTTPS and FastCGI while being faster, using less memory, and supporting HTTP keep-alive and pipelining), which is enough for production and development even on embedded hardware. 
 
 ### DATABASES
 
