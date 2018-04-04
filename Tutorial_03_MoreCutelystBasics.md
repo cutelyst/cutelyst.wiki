@@ -13,7 +13,7 @@ This chapter of the tutorial builds on the work done in Chapter 2 to explore som
 
 The remainder of the tutorial will build an application called MyApp. First use the Cutelyst cutelyst command to initialize the framework for the MyApp application (make sure you aren't still inside the directory of the Hello application from the previous chapter of the tutorial or in a directory that already has a "MyApp" subdirectory):
 ```bash
-$ cutelyst --create-app MyApp
+$ cutelyst2 --create-app MyApp
  created "MyApp"
  created "MyApp/CMakeLists.txt"
  created "MyApp/build"
@@ -44,7 +44,7 @@ As discussed earlier, controllers are where you write methods that interact with
 Use the Cutelyst cutelyst command to add a controller for book-related actions:
 
 ```bash
-$ cutelyst --controller Books
+$ cutelyst2 --controller Books
  created "/home/daniel/code/MyApp/src/books.h"
  created "/home/daniel/code/MyApp/src/books.cpp"
 Now, on your application class include and register the controller.
@@ -126,7 +126,7 @@ bool MyApp::init()
 {
     ....
     auto view = new GrantleeView(this);
-    view->setIncludePaths({ pathTo({ "root", "src" }) });
+    view->setIncludePaths({ pathTo("root/src") });
     ....
 }
 ```
@@ -180,7 +180,7 @@ TIP: While you can build all sorts of complex logic into your Grantlee templates
 
 To test your work so far, compile then start the development server:
 ```bash
-$ make && cutelyst -r --server --app-file $PWD/src/libMyApp.so -- --chdir ..
+$ make && cutelyst2 -r --server --app-file $PWD/src/libMyApp.so -- --chdir ..
 ```
 Then point your browser to http://localhost:3000 and you should still get the Cutelyst welcome page. Next, change the URL in your browser to http://localhost:3000/books/list. If you have everything working so far, you should see a web page that displays nothing other than our column headers for "Title", "Rating", and "Author(s)" -- we will not see any books until we get the database and model working below.
 
@@ -323,7 +323,7 @@ bool MyApp::postFork()
 
 ### ENABLE THE MODEL IN THE CONTROLLER
 
-For the time being QtSql (5.4) or more specifically QSqlQuery doesn't provide any form of introspection, which makes it unusable for QML and Grantlee which require it, because of that we need to read all result and put it into introspectable objects (such as QVariantHash), for that we will use Cutelyst::Utils::Sql
+For the time being QtSql or more specifically QSqlQuery doesn't provide any form of introspection, which makes it unusable for QML and Grantlee which require it, because of that we need to read all result and put it into introspectable objects (such as QVariantHash), for that we will use Cutelyst::Utils::Sql
 
 Open src/books.cpp and add the code to fetch the list of books:
 ```diff
@@ -364,7 +364,7 @@ bool MyApp::init()
 {
     ...
     auto view = new GrantleeView(this);
-    view->setIncludePaths({ pathTo({ "root", "src" }) });
+    view->setIncludePaths({ pathTo("root/src") });
     ...
     view->setWrapper("wrapper.html"); // Add this line
     ...
@@ -423,7 +423,7 @@ Notice the status and error message sections in the code above:
     <span class="error">{{ error_msg }}</span>
 ```
 
-If we set either message in the Cutelyst stash (e.g., $c->stash->{status_msg} = 'Request was successful!') it will be displayed whenever any view used by that request is rendered. The message and error CSS styles can be customized to suit your needs in the root/static/css/main.css file we create below.
+If we set either message in the Cutelyst stash (e.g., c->setStash("status_msg", "Request was successful!") it will be displayed whenever any view used by that request is rendered. The message and error CSS styles can be customized to suit your needs in the root/static/css/main.css file we create below.
 
 Notes:
 
@@ -506,11 +506,11 @@ Because *End* is empty, this effectively just runs the default logic in RenderVi
 
 #### Using The Default Template Name
 
-By default, Cutelyst::View::Grantlee will look for a template that uses the same name as your controller action, allowing you to save the step of manually specifying the template name in each action. For example, this would allow us to remove the c->stash()["template"] = 'books/list.html'; line of our list action in the Books controller. Open src/books.cpp in your editor and comment out this line to match the following:
+By default, Cutelyst::View::Grantlee will look for a template that uses the same name as your controller action, allowing you to save the step of manually specifying the template name in each action. For example, this would allow us to remove the c->setStash("template", "books/list.html"); line of our list action in the Books controller. Open src/books.cpp in your editor and comment out this line to match the following:
 
 ```diff
--    c->stash()["template"] = "books/list.html";
-+    // c->stash()["template"] = "books/list.html";
+-    c->setStash("template", "books/list.html");
++    // c->setStash("template", "books/list.html");
 ```
 
 You should now be able to access the http://localhost:3000/books/list URL as before.
@@ -521,11 +521,11 @@ IMPORTANT: Make sure that you do not skip the following section before continuin
 
 #### Return To A Manually Specified Template
 
-In order to be able to use $c->forward and $c->detach later in the tutorial, you should remove the comment from the statement in the method list in MyApp/src/books.cpp:
+In order to be able to use c->forward() and c->detach() later in the tutorial, you should remove the comment from the statement in the method list in MyApp/src/books.cpp:
 
 ```diff
--    // c->stash()["template"] = "books/list.html";
-+    c->stash()["template"] = "books/list.html";
+-    // c->setStash("template", "books/list.html");
++    c->setStash("template", "books/list.html");
 ```
 
 Check the http://localhost:3000/books/list URL in your browser. It should look the same manner as with earlier sections.
