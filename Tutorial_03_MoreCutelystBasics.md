@@ -504,6 +504,29 @@ At the end of a given user request, Cutelyst will call the most specific *End* m
 Because the definition includes an ActionClass attribute, the Cutelyst::Action::RenderView logic will be executed after any code inside the definition of *End* is run. See Cutelyst::Manual::Actions for more information on ActionClass.
 Because *End* is empty, this effectively just runs the default logic in RenderView. However, you can easily extend the RenderView logic by adding your own code inside the empty method body ({}) created by the Cutelyst Helpers when we first ran the cutelst command to initialize our application.
 
+#### Calling the View Renderer directly
+
+When using the *End* action there is no easy way to call different view renderers. For instance you want one action to be rendered through grantlee and another in the same class through the JSON renderer. In this case you need to register both views in the `init()` method but you need to give them unique names passed as the second parameter:
+
+```
+bool MyApp::init() {
+  new GrantleeView(this, "grantlee_view");
+  new ViewJson(this, "json_view");
+
+  return true;
+}
+```
+
+In the header file you can now decide which renderer to use by setting the `:View` C_ATTR parameter:
+
+```
+C_ATTR(index, :Path :Args(0) :ActionClass("RenderView") :View("grantlee_view"))
+void index(Context *c);
+
+C_ATTR(entries, :Local :Args(0) :ActionClass("RenderView") :View("json_view"))
+void entries(Context *c);
+```
+
 #### Using The Default Template Name
 
 By default, Cutelyst::View::Grantlee will look for a template that uses the same name as your controller action, allowing you to save the step of manually specifying the template name in each action. For example, this would allow us to remove the c->setStash("template", "books/list.html"); line of our list action in the Books controller. Open src/books.cpp in your editor and comment out this line to match the following:
