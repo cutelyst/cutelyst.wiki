@@ -20,7 +20,7 @@ The following packages are needed for Cutelyst to build:
 
 * For the [Grantlee](http://www.grantlee.org/) templating engine:
 
-`apt install ibgrantlee5-dev`
+`apt install libgrantlee5-dev`
 
 ## Dependencies on Ubuntu ##
 * Tested on Ubuntu 16.10 older versions do not include Qt 5.6 although it's possible to use some PPA
