@@ -133,6 +133,22 @@ And install (requires root):
 
 `sudo make install`
 
+You can try to run it:
+
+    $ cutelyst2 --version
+    cutelyst 2.5.0
+
+If you get an error message like this:
+
+    $ cutelyst2 --version
+    cutelyst2: error while loading shared libraries: libCutelyst2Qt5Wsgi.so.2: cannot open shared object file: No such file or directory
+
+That means the `libCutelyst2QtWsgi.so.2` cannot be found by the linker. To make the linker to update its cache:
+
+    $ sudo ldconfig
+
+It should be okay then.
+
 ## Dependencies on Windows (64 bit) ##
 
 MS Visual Studio with Visual C++ and Windows SDK.
