@@ -19,4 +19,4 @@ The same applies to Cutelyst too, except from the programming language (C++11) a
 * [Cutelyst Performance](CutelystPerformance)
 * [Cutelyst Tutorial](Tutorial_01_Intro)
 * [Thoughts on Scalability](Scalability)
-* [Cutelyst Applications](Cutelyst-Applications)
+* [Applications built with Cutelyst](Cutelyst-Applications)
