@@ -41,7 +41,7 @@ For the Grantlee templating engine:
 
 For the Clearsilver templating engine:
 
-`pacman -S clearsilver`
+`yaourt -S clearsilver`
 
 ## Dependencies on openSUSE and derivates ##
 
