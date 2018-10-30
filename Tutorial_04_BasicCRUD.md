@@ -311,7 +311,7 @@ void Books::form_create_do(Context *c)
 
     // Assign the Book object to the stash for display and set template
     c->stash({
-                   {"book", QVariant::fromValue(c->request()->params())},
+                   {"book", QVariant::fromValue(c->request()->bodyParams())},
                    {"template", "books/create_done.html"}
                });
 }
@@ -542,7 +542,7 @@ This modification simply leverages the ability of `uriFor` to include an arbitra
 ...
 <div id="content">
     {% comment %} Status and error messages {% endcomment %}
-        <span class="message">{{ status_msg }}{{ c.request.params.status_msg|escape }}</span>
+        <span class="message">{{ status_msg }}{{ c.request.queryParams.status_msg|escape }}</span>
         <span class="error">{{ error_msg }}</span>
     {% comment %} This is where Grantlee will stick all of your template's contents.{% endcomment %}
     {{ content }}
@@ -550,7 +550,7 @@ This modification simply leverages the ability of `uriFor` to include an arbitra
 ...
 ```
 
-Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to the `wrapper.html` was to add `{{ c.request.params.status_msg|escape }}` to the `<span class="message">` line. Note that we definitely want the `|escape` Grantlee filter here since it would be easy for users to modify the message on the URL and possibly inject harmful code into the application if we left that off, by default Grantlee escapes all strings but if in future you decide to change the default behavior this is in place.
+Although the sample above only shows the content div, leave the rest of the file intact -- the only change we made to the `wrapper.html` was to add `{{ c.request.queryParams.status_msg|escape }}` to the `<span class="message">` line. Note that we definitely want the `|escape` Grantlee filter here since it would be easy for users to modify the message on the URL and possibly inject harmful code into the application if we left that off, by default Grantlee escapes all strings but if in future you decide to change the default behavior this is in place.
 
 #### Try the Delete and Redirect With Query Param Logic
 
