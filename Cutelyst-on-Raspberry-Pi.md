@@ -38,9 +38,9 @@ sudo apt install git cmake g++ clearsilver-dev uuid-dev libcap-dev libzmq-dev
 
 ## Compiling Qt
 
-Raspbian (at the time of writing) ships with Qt 5.7.1, which is enough for the framework - Cutelyst requires at least Qt 5.6.0 for now. I highly recommend using something newer, though - Qt has introduced some important performance and security fixes recently, especially in 5.7 and 5.8. In my case, I compiled the Qt 5.8.0.
+Raspbian (at the time of writing) ships with Qt 5.7.1, which is enough for the framework - Cutelyst requires at least Qt 5.6.0 for now. We highly recommend using something newer, though - Qt has introduced some important performance and security fixes recently, especially in 5.7 and 5.8. We show how to compile the 5.8.0 version here for an example.
 
-I chose a local prefixed build so that the core OS is not "polluted". Cutelyst does not require anything other than qtbase so to save time and effort I do not compile all modules. Thus, instead of 2 days compilation time, the libs will be ready in just about 60 minutes.
+You can chose a local prefixed build so that the core OS is not "polluted". Cutelyst does not require anything other than qtbase so to save time and effort you may not compile all modules. Thus, instead of 2 days compilation time, the libs will be ready in just about 60 minutes.
 
 ```bash
 cd
@@ -60,7 +60,7 @@ export LD_LIBRARY_PATH=/home/pi/qt/5.8.0/lib
 cd ../../
 ```
 
-I highly recommend adding that PATH export to your .profile as well.
+We highly recommend adding that PATH export to your .profile as well.
 
 All Qt libs, binaries and includes are stored in "5.8.0" dir, you can safely remove the archive and source dir (qtbase-opensource-src-5.8.0) now.
 
@@ -68,7 +68,7 @@ All Qt libs, binaries and includes are stored in "5.8.0" dir, you can safely rem
 
 Grantlee is an optional module for Cutelyst, but it's very useful. It allows to use Django template language in web apps. And the compilation takes just a few minutes.
 
-Important: cmake will warn you that QtScript has not been found. You can ignore that. QtScript isn't a hard dependency, and it's a deprercated module in Qt, so better not use it if you don't have to.
+**Important:** cmake will warn you that QtScript has not been found. You can ignore that. QtScript isn't a hard dependency, and it's a deprercated module in Qt, so better not use it if you don't have to.
 
 ```bash
 git clone https://github.com/steveire/grantlee.git grantlee-src
@@ -128,4 +128,4 @@ Congrats! It may not look like much, but it's just a first step, right? For more
 
 ## Thoughts
 
-For actual web app development, it's better to write and compile the apps on a stronger PC. Raspberry isn't very fast so if you choose to develop on it, you will spend a lot of time waiting for your Cutelyst app to be compiled. So I recommend either setting up cross-compilation or (easier) use your PC as local "test" instance to run and test it directly, then copy and compile the sources when you want to move them to "production" on the Pi.
+For actual web app development, it's better to write and compile the apps on a stronger PC. Raspberry isn't very fast so if you choose to develop on it, you will spend a lot of time waiting for your Cutelyst app to be compiled. So we recommend either setting up cross-compilation or (easier) use your PC as local "test" instance to run and test it directly, then copy and compile the sources when you want to move them to "production" on the Pi.
