@@ -1,16 +1,16 @@
-_This tutorial was written by Daniel Nicoletti and was first published on [cutelyst.org](https://cutelyst.org/2018/05/17/creating-restful-applications-with-qt-and-cutelyst) and [Daniel Nicoletti's personal blog](https://dantti.wordpress.com/2018/05/17/creating-restful-applications-with-qt-and-cutelyst/)._
+_This tutorial was written by Daniel Nicoletti and was first published on [cutelyst.org](https://cutelyst.org/2018/05/17/creating-restful-applications-with-qt-and-cutelyst) and [his personal blog](https://dantti.wordpress.com/2018/05/17/creating-restful-applications-with-qt-and-cutelyst/)._
 
 # Creating RESTful Applications
 
-This mini tutorial aims to show you the fundamentals of creating a RESTful application with Qt, as a client and as a server with the help of Cutelyst.
+This mini tutorial aims to show the fundamentals of creating a RESTful application with Qt, as a client and as a server with the help of Cutelyst.
 
 ## REST
 
 Services with REST APIs have become very popular in recent years, and interacting with them may be necessary to integrate with services and keep your application relevant, as well as it may be interesting to replace your own protocol with a REST implementation.
 
-REST is very associated with JSON, however, JSON is not required for a service to become RESTful, the way data is exchanged is chosen by the one who defines the API, ie it is possible to have REST exchanging messages in XML or another format. We will use JSON for its popularity, simplicity and due to the QJsonDocument class being present in the Qt Core module.
+REST is very associated with [JSON](https://www.json.org/), however, JSON is not required for a service to become RESTful, the way data is exchanged is chosen by the one who defines the API, ie it's possible to have REST exchanging messages in XML or another format. We'll use JSON for its popularity, simplicity and due to the [QJsonDocument](http://doc.qt.io/qt-5/qjsondocument.html) class being present in the Qt Core module.
 
-A REST service is mainly characterized by making use of the little-used HTTP headers and methods, browsers basically use GET to get data and POST to send form and file data, however REST clients will use other methods like DELETE, PUT and HEAD, concerning headers many APIs define headers for authentication, for example X-Application-Token can contain a key generated only for the application of a user X, so that if this header does not contain the correct data it will not have access to the data.
+A REST service is mainly characterized by making use of the little-used HTTP headers and methods, browsers basically use `GET` to get data and `POST` to send form and file data, however REST clients will use other methods like `DELETE`, `PUT`, and `HEAD`, concerning headers many APIs define headers for authentication, for example X-Application-Token can contain a key generated only for the application of a user X, so that if this header doesn't contain the correct data it'll not have access to the data.
 
 Let's start by defining the server API:
 
@@ -29,9 +29,9 @@ Let's start by defining the server API:
   * DELETE - Delete user
     * Answer: {"status": "ok / error", "error": "msg in case of error"}
 
-For the sake of simplicity we will store the data using QSettings, we don't recommend it for real applications, but Sql or something like that escapes from the scope of this tutorial. We also assume that you already have Qt and Cutelyst installed, the code is available at [github.com/ceciletti/example-qt-cutelyst-rest](https://github.com/ceciletti/example-qt-cutelyst-rest)
+For the sake of simplicity we'll store the data using QSettings, we don't recommend it for real applications, but Sql or something like that escapes from the scope of this tutorial. We also assume that you already have Qt and Cutelyst installed, the code is available at [github.com/ceciletti/example-qt-cutelyst-rest](https://github.com/ceciletti/example-qt-cutelyst-rest)
 
-## RESTful Server with C ++, Cutelyst and Qt
+## RESTful Server with C++, Cutelyst and Qt
 
 First we create the server application:
 
@@ -39,7 +39,7 @@ First we create the server application:
 $ cutelyst2 --create-app ServerREST
 ```
 
-And then we will create the Controller that will have the API methods:
+And then we'll create the Controller that will have the API methods:
 
 ```bash
 $ cutelyst2 --controller ApiV1
@@ -131,7 +131,7 @@ Our interface will be composed of:
   * To create or update a user's registry
   * To delete the user record
 
-Once designed the interface, our QMainWindow sub-class needs to have a pointer to QNetworkAccessManager, this is the class responsible for handling communication with network services such as HTTP and FTP. This class works asynchronously, it has the same operation as a browser that will create up to 6 simultaneous connections to the same server, if you have made more requests at the same time it will put them in a queue (or pipeline them if set).
+Once designed the interface, our QMainWindow sub-class needs to have a pointer to QNetworkAccessManager, this is the class responsible for handling communication with network services such as HTTP and FTP. This class works asynchronously, it has the same operation as a browser that will create up to 6 simultaneous connections to the same server, if you have made more requests at the same time it'll put them in a queue (or pipeline them if set).
 
 Then create a QNetworkAccessManager *m_nam; as a member of your class so we can reuse it. Our request to obtain the list of users will be quite simple:
 
