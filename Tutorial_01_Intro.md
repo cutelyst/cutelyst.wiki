@@ -41,7 +41,7 @@ Furthermore, this tutorial tries to minimize the number of controllers, template
 This tutorial was built using the following resources. Please note that you may need to make adjustments for different environments and versions:
 
 * Ubuntu 17.10
-* Cytelyst 2.1.0
+* Cutelyst 2.1.0
 * Qt 5.6
 * Grantlee 5.0
 * SQLite 3
