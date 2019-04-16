@@ -1,6 +1,6 @@
 # Cutelyst on Raspberry Pi
 
-_This tutorial based on Milo Solutions' [Cutelyst on Raspberry Pi](https://www.milosolutions.com/en/blog/qt/cutelyst-on-raspberry-pi/) blog post which written by Tomasz Siekierda._
+_This tutorial based on Milo Solutions' [Cutelyst on Raspberry Pi](https://www.milosolutions.com/en/blog/qt/cutelyst-on-raspberry-pi/) blog post which was written by Tomasz Siekierda._
 
 There are different ways to deploy Cutelyst applications. Renting a server or using own computer are two of the first ways to consider. In this article we provide a condensed set of instructions on how to run Cutelyst on a [Raspberry Pi](https://www.raspberrypi.org/).
 
