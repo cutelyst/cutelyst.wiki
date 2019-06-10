@@ -28,14 +28,11 @@ $ cd MyApp
 ```
 This creates a similar skeletal structure to what we saw in Chapter 2 of the tutorial, except with MyApp and myapp substituted for Hello and hello.
 
-### CUTELYST PLUGINS
+Cutelyst used to create an application with `Cutelyst::StaticSimple` plugin enabled by default, StaticSimple provides an easy way to serve static content, such as images and CSS files, from within your application.
 
-Take a look at the file src/myapp.cpp that the helper created above. By default, Cutelyst enables one plugin:
+However it's much better to use cutelyst (or uwsgi) `--static-map` or serve them with your front web server. Which is why this plugin doesn't come enabled by default anymore.
 
-Cutelyst::StaticSimple
-StaticSimple provides an easy way to serve static content, such as images and CSS files, from within your application, it's much better to use cutelyst (or uwsgi) `--static-map` or serve them with your front web server.
-
-Make sure when adding new plugins passes the Cutelyst::Application as their parent so they get automatically registered, as well as adding it's new dependency within the CMakeLists.txt file.
+When adding new plugins make sure you pass the Cutelyst::Application as their parent so they get automatically registered, as well as adding it's new dependency within the CMakeLists.txt file.
 
 ### CREATE A CUTELYST CONTROLLER
 
