@@ -55,8 +55,6 @@ All other dependencies are optional and will enable further Cutelyst plugins.
 
 ### Grantlee templating engine ###
 
-_Grantlee5 engine is available in the main repositories since openSUSE Leap 42.2. For older openSUSE versions you need to add an [additional repository](https://software.opensuse.org/package/grantlee5-devel)._
-
 `zypper in "cmake(Grantlee5)"`
 
 ### Clearsilver templating engine ###
