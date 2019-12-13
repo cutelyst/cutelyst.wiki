@@ -49,7 +49,7 @@ There are pre-compiled packages available in the [openSUSE Build Service](https:
 
 ### Basic dependencies ###
 
-`zypper in "cmake(Qt5Core)" "cmake(Qt5Network)" "cmake(Qt5Sql)" "pkgconfig(uuid)" "pkgconfig(openssl)" "pkgconfig(libpcre)" "pkgconfig(libcap)" git cmake gcc-c++`
+`zypper in "cmake(Qt5Core)" "cmake(Qt5Network)" "cmake(Qt5Sql)" "pkgconfig(openssl)" "pkgconfig(libpcre)" pkgconfig(pwquality) git cmake gcc-c++`
 
 All other dependencies are optional and will enable further Cutelyst plugins.
 
@@ -67,19 +67,27 @@ _Clearsilver is not available in the main repositories. You can get it from [add
 
 _[simplemail-qt5](https://github.com/cutelyst/simple-mail) is needed to build the Email View. This is not part of the main repository. You can get it from [additional repos](https://software.opensuse.org/package/libSimpleMailQt5)._
 
-`zypper in "pkgconfig(simplemail-qt5)"`
+`zypper in "cmake(simplemailqt5)"`
 
 ### uWSGI plugin ###
 
-_[uWSGI](http://projects.unbit.it/uwsgi) is needed to build the uWSGI plugin. It is part of the main repository since openSUSE Leap 42.2. For older releases of openSUSE you can find built packages in [additional repositories](https://software.opensuse.org/package/uwsgi)_
+`zypper in uwsgi "pkgconfig(uuid)" "pkgconfig(libcap)"`
 
-`zypper in uwsgi`
-
-### Memcache session store ###
+### Memcached plugin ###
 `zypper in "pkgconfig(libmemcached)"`
+
+### Password qualitiy validator plugin ###
+`zypper in pkgconfig(pwquality)`
+
+### StaticCompressed plugin ###
+`zypper in "pkgconfig(libbrotlienc)" "cmake(Zopfli)"`
 
 ### jemalloc ###
 `zypper in "pkgconfig(jemalloc)"`
+
+### Build translations ###
+
+`zypper in libqt5-linguist`
 
 ### Build API documentation ###
 `zypper in doxygen graphviz graphviz-gd libqt5-qtdoc libqt5-qttools gnu-free-fonts`
