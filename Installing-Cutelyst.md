@@ -45,9 +45,7 @@ For the Clearsilver templating engine:
 
 ## Dependencies on openSUSE and derivates ##
 
-There are pre-compiled packages available in the [openSUSE Build Service](https://software.opensuse.org/package/cutelyst-devel). If you want to compile yourself, the following dependencies are needed:
-
-_Cutelyst depends on Qt 5.6 or newer. For older openSUSE releases (Leap 42.1 and below) you can get current Qt versions in the [KDE:Qt5 OBS project](http://download.opensuse.org/repositories/KDE:/Qt5/)._
+There are pre-compiled packages available in the [openSUSE Build Service](https://software.opensuse.org/package/cutelyst2-devel). If you want to compile yourself, the following dependencies are needed:
 
 ### Basic dependencies ###
 
@@ -69,7 +67,7 @@ _Clearsilver is not available in the main repositories. You can get it from [add
 
 ### Email View ###
 
-_[simplemail-qt5](https://github.com/cutelyst/simple-mail) is needed to build the Email View. This is not part of the main repository. You can get it from [additional repos](https://software.opensuse.org/package/libsimplemail-qt5-0)._
+_[simplemail-qt5](https://github.com/cutelyst/simple-mail) is needed to build the Email View. This is not part of the main repository. You can get it from [additional repos](https://software.opensuse.org/package/libSimpleMailQt5)._
 
 `zypper in "pkgconfig(simplemail-qt5)"`
 
