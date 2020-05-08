@@ -68,7 +68,9 @@ Run the following command to start up the application web server:
 
 >Note: The "-r" argument enables reloading your application when you have rebuilt your code so you don't have to stop and start the server every time you make a change and rebuild. Most of the rest of the tutorial will assume that you are using "-r" when you start the server, but feel free to manually start and stop it (use Ctrl-C to breakout of the dev server) if you prefer.
 
-    $ cutelyst2 -r --server --app-file $PWD/src/libHello.so -- --chdir ..
+>Note: You can omit the application suffix .so, .dll, .dylib as it will automatically look for the file with the appropriate suffix.
+
+    $ cutelyst2 -r --server --app-file src/libHello -- --chdir ..
     cutelyst.uwsgi[debug] Cutelyst loading application: /home/daniel/code/Hello/build/src/libHello.so
     cutelyst.uwsgi[debug] Loaded application: "Hello"
     cutelyst.dispatcher[debug] 
@@ -163,7 +165,7 @@ Run make again and notice in the window running the application Server that you 
     | /index       | Root  | index       |
     .--------------+-------+-------------.
     ...
-The development server noticed the change in `build/src/libHello.so` and automatically restarted itself.
+The development server noticed the change in `...libHello.so` and automatically restarted itself.
 
 Go to http://localhost:3000/hello to see "Hello, World!". Also notice that the newly defined 'hello' action is listed under "Loaded Private actions" in the development server debug output.
 
