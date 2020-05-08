@@ -177,7 +177,7 @@ TIP: While you can build all sorts of complex logic into your Grantlee templates
 
 To test your work so far, compile then start the development server:
 ```bash
-$ make && cutelyst2 -r --server --app-file $PWD/src/libMyApp.so -- --chdir ..
+$ make && cutelyst2 -r --server --app-file src/libMyApp -- --chdir ..
 ```
 Then point your browser to http://localhost:3000 and you should still get the Cutelyst welcome page. Next, change the URL in your browser to http://localhost:3000/books/list. If you have everything working so far, you should see a web page that displays nothing other than our column headers for "Title", "Rating", and "Author(s)" -- we will not see any books until we get the database and model working below.
 
