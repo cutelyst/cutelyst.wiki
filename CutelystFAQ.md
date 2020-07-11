@@ -32,8 +32,9 @@ This also means that you can spawn lots more workers (be it threads or process).
 
 ## Does Cutelyst includes a Database ORM ##
 
-No. Cutelyst intention to be flexible and simple don't want to include anything big which might not be used, we also don't want to reinvent the wheel, there are at least 3 Qt ORM that you could use, but at the moment none was evaluated to get a possible better integration, but you can try by yourself.
+No. Cutelyst intention to be flexible and simple don't want to include anything big which might not be used, we also don't want to reinvent the wheel, there are at least 4 Qt ORM that you could use, but at the moment none was evaluated to get a possible better integration, but you can try by yourself.
 
+* https://github.com/HamedMasafi/Nut
 * https://github.com/steckdenis/qtorm
 * http://www.qxorm.com/qxorm_en/home.html
 * http://www.codesynthesis.com/products/odb/
