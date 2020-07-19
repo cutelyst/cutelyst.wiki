@@ -27,7 +27,7 @@ The following packages are needed for Cutelyst to build:
 
 The following packages are needed for Cutelyst to build:
 
-`sudo apt install git cmake g++ qtbase5-dev clearsilver-dev libgrantlee5-dev uuid-dev libcap-dev libzmq3-dev` 
+`sudo apt install git cmake g++ qtbase5-dev uwsgi clearsilver-dev libgrantlee5-dev uuid-dev libcap-dev libzmq3-dev libpwquality-dev libmemcached-dev libjemalloc-dev`
 
 ## Dependencies on Arch Linux and derivatives ##
 
