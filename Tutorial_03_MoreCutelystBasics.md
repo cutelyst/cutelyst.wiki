@@ -60,14 +60,18 @@ bool MyApp::init()
 }
 ```
 
-Then edit src/books.h and add the following method to the controller:
+Then edit src/books.h and add the method "list" to the controller:
 
 ```c++
+class Books : public Controller
+{
+...
 /**
  * Fetch all book objects and pass to books/list.html in stash to be displayed
  */
 C_ATTR(list, :Local)
 void list(Context *c);
+};
 ```
 And in src/books.cpp the implementation:
 
@@ -113,7 +117,7 @@ As mentioned in Chapter 2 of the tutorial, views are where you render output, ty
 
 #### Register a Cutelyst View
 
-It is now up to you to decide how you want to structure your view layout. For the tutorial, we will start with a very simple Grantlee template to initially demonstrate the concepts, but quickly migrate to a more typical "wrapper page" type of configuration (where the "wrapper" controls the overall "look and feel" of your site from a single file or set of files).
+It is now up to you to decide how you want to structure your view layout. For the tutorial, we will start with a very simple Grantlee template to initially demonstrate the concepts, but quickly migrate to a more typical "wrapper page" type of configuration (where the "wrapper" controls the overall "look and feel" of your site from a single file or set of files). Edit src/myapp.cpp:
 
 ```c++
 ....
@@ -128,7 +132,7 @@ bool MyApp::init()
 }
 ```
 
-And link to it, src/CMakeLists.txt:
+And link to Grantlee, adding to src/CMakeLists.txt:
 
 ```cmake
 target_link_libraries(MyApp
