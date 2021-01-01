@@ -44,10 +44,10 @@ Use the Cutelyst cutelyst command to add a controller for book-related actions:
 $ cutelyst2 --controller Books
  created "/home/daniel/code/MyApp/src/books.h"
  created "/home/daniel/code/MyApp/src/books.cpp"
-Now, on your application class include and register the controller.
+Now, on your application class include and instantiate the controller.
 ```
 
-To register add to your src/myapp.cpp:
+To register and instantiate the controller, add to your src/myapp.cpp:
 ```C++
 ...
 #include "books.h"
