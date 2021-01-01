@@ -131,7 +131,7 @@ bool MyApp::init()
 And link to it, src/CMakeLists.txt:
 
 ```cmake
-target_link_libraries(Hello
+target_link_libraries(MyApp
     ...
     Cutelyst::View::Grantlee # Add this line
     ...
