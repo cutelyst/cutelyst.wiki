@@ -3,7 +3,7 @@
 Let me quote Perl Catalyst:
 _"Catalyst is an open-source Perl MVC web framework that encourages rapid development and clean design without getting in your way by forcing rules."_
 
-The same applies to Cutelyst too, except from the programming language (C++11) and toolkit (Qt5), in fact their APIs are very similar.
+The same applies to Cutelyst too, except from the programming language (C++11) and toolkit (Qt), in fact their APIs are very similar.
 
 ## Get Started ##
 
