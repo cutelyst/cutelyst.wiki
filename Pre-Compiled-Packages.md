@@ -3,7 +3,6 @@ Beside the possibility to [build Cutelyst by yourself](https://github.com/cutely
 Distribution | Stable Repo | Unstable Repo | Architectures | Notes
 ------------ | ----------- | ------------- | ------------- | -----
 [Arch Liux](https://aur.archlinux.org/packages/cutelyst) | | | x86_64 |
-[Fedora 35](https://software.opensuse.org/package/cutelyst3-qt5) | [stable repo](https://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst/Fedora_35/) | [unstable repo](https://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst:/devel/Fedora_35/) | x86_64, aarch64, armv7l, ppc64le |
 [Fedora 36](https://software.opensuse.org/package/cutelyst3-qt5) | [stable repo](https://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst/Fedora_36/) | [unstable repo](https://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst:/devel/Fedora_36/) | x86_64, aarch64, armv7l, ppc64le |
 [Fedora 37](https://software.opensuse.org/package/cutelyst3-qt5) | [stable repo](https://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst/Fedora_37/) | [unstable repo](https://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst:/devel/Fedora_37/) | x86_64, aarch64, ppc64le |
 [Mageia 8](https://software.opensuse.org/package/cutelyst3-qt5) | [stable repo](https://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst/Mageia_8/) | [unstable repo](https://download.opensuse.org/repositories/home:/buschmann23:/Cutelyst:/devel/Mageia_8/) | x86_64 | no uwsgi, no zopfli compression
